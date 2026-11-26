@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08111f" />
+    <meta name="description" content="Calculadora científica y graficadora Áurea CAS, disponible sin conexión." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Áurea CAS" />
+    
+    
+    
+    <title>Áurea CAS - Graficadora</title>
+    <style>
+:root { --ink:#e8effa; --muted:#92a2b8; --panel:#101c2d; --panel2:#15243a; --line:#233650; --accent:#3ed7ab; --blue:#6db5ff; --danger:#e97878; }
+* { box-sizing:border-box; }
+body { margin:0; min-width:320px; color:var(--ink); background:radial-gradient(circle at 25% 0%,#19375a 0,#0b1626 35%,#07101d 100%); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+button,input { font:inherit; } button { cursor:pointer; }
+.app-shell { max-width:1500px; margin:auto; padding:20px; }
+.topbar { display:flex; align-items:center; gap:16px; padding:0 2px 18px; border-bottom:1px solid rgba(145,175,210,.18); }
+.brand { display:flex; align-items:center; gap:9px; font-size:21px; letter-spacing:.2px; } .brand b { color:var(--accent); } .brand-mark { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; color:#082018; background:var(--accent); font:700 24px Georgia,serif; }
+.connection { display:flex; align-items:center; gap:7px; margin-left:auto; color:var(--muted); font-size:13px; }.dot { width:8px;height:8px;background:var(--accent);border-radius:50%;box-shadow:0 0 10px var(--accent); }
+.ghost-button,.graph-tools button,.text-button { border:0; color:var(--muted); background:transparent; }.ghost-button { display:grid; place-items:center; width:30px;height:30px; border:1px solid var(--line); border-radius:50%;font-weight:700; }
+.workspace { display:grid; grid-template-columns:1fr; gap:18px; margin-top:18px; }.calculator-panel,.graph-panel,.history-section { border:1px solid rgba(133,165,202,.19); background:rgba(12,25,43,.88); box-shadow:0 18px 45px rgba(0,0,0,.18); border-radius:16px; overflow:hidden; }
+.graph-panel { border-color:rgba(62,215,171,.35); box-shadow:0 18px 45px rgba(0,0,0,.18),0 0 0 1px rgba(62,215,171,.06) inset; }
+@media(min-width:1100px){ .workspace{ grid-template-columns:1.65fr 1fr; align-items:start; } }
+.categories,.templates { display:flex; gap:7px; overflow:auto; scrollbar-width:thin; padding:12px 14px; }.categories { border-bottom:1px solid var(--line); }.categories button,.templates button { white-space:nowrap;border:1px solid transparent;border-radius:8px;padding:7px 10px;background:transparent;color:var(--muted);font-size:13px; }.categories button.active { color:var(--ink); background:#213853; border-color:#335574; }.templates { min-height:52px; }.templates button { color:#c9d9eb;background:#172940;border-color:#294562;font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }.templates button:hover { color:var(--accent);border-color:var(--accent); }
+.display-card { margin:15px; padding:15px; border:1px solid var(--line); border-radius:12px;background:#0c1727; }.display-card label { display:block;color:var(--muted);font-size:12px;margin-bottom:7px;text-transform:uppercase;letter-spacing:.11em; }.input-row { display:flex;gap:10px;align-items:stretch; }
+.keyboard-toggle-below { display:block; width:100%; margin-top:9px; padding:9px; border-radius:9px; font-size:13px; color:var(--muted); background:#14243a; border:1px solid #2b4666; }
+.keyboard-toggle-below.active { color:#05241c;background:var(--accent);border-color:var(--accent); }.quick-tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.quick-tools button{border:1px solid #2b4666;border-radius:8px;padding:6px 9px;color:#c9d9eb;background:#14243a;font-size:12px}.quick-tools button:hover{border-color:var(--accent);color:var(--accent)}.input-row input,.plot-row input { min-width:0; flex:1; color:#fff;background:#0a1422;border:1px solid #2b4666;border-radius:9px;padding:14px;font:500 16px ui-monospace,SFMono-Regular,Consolas,monospace;outline:none; }.input-row input:focus,.plot-row input:focus { border-color:var(--blue);box-shadow:0 0 0 3px rgba(109,181,255,.13); }.evaluate-button,.plot-row button { border:0;border-radius:9px;padding:0 15px;color:#05241c;background:var(--accent);font-weight:800;white-space:nowrap; }.evaluate-button span { opacity:.65; margin-left:5px; }.hint,.result-meta,.graph-note { margin:8px 1px 0;color:var(--muted);font-size:12px; }
+.answer-card { min-height:118px;margin:0 15px 15px;padding:13px 15px;border:1px solid rgba(62,215,171,.28);border-radius:12px;background:linear-gradient(100deg,rgba(21,73,70,.4),rgba(13,25,43,.7)); }.answer-heading,.history-title { display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em; }.text-button { padding:4px;color:var(--blue);text-transform:none;letter-spacing:0; }.answer-card output { display:block;margin-top:10px;color:#effff9;font:500 18px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere; }
+.keyboard-section { border-top:1px solid var(--line);background:#0b1524;padding:12px; }.keyboard-tabs { display:flex;gap:6px;margin-bottom:9px; }.keyboard-tabs button { flex:1;padding:8px 4px;color:var(--muted);background:#14243a;border:1px solid transparent;border-radius:7px;font-size:12px; }.keyboard-tabs button.active { background:#233e5d;color:var(--blue);border-color:#335b84; }.keyboard { display:grid;gap:7px; }.key-row { display:grid;grid-template-columns:repeat(5,1fr);gap:7px; }.key { min-height:39px;padding:5px;border:1px solid #253c59;border-radius:7px;color:#e6eefb;background:#172842;font-weight:650; }.key:hover { border-color:var(--blue);color:var(--blue); }.key.action { background:#205a59;border-color:#2c847d;color:#dcfff4; }.key.delete { background:#512c37;border-color:#75414d;color:#ffc8c8; }.key.radical,#templates button.radical { font-size:19px; }
+.key-info { margin:10px 1px 0;padding:9px 11px;border-radius:9px;background:#0c1a2c;border:1px solid var(--line);color:#c9d9eb;font-size:12.5px;min-height:1.2em; }.key-info b { color:var(--accent); }
+.table-section { margin-top:14px;padding-top:12px;border-top:1px solid var(--line); }
+.table-controls { display:flex;flex-wrap:wrap;gap:12px;margin:10px 0; }.table-controls label { display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px; }.table-controls input { width:72px;color:#fff;background:#0a1422;border:1px solid #2b4666;border-radius:7px;padding:6px 8px;font-size:13px; }
+.table-wrap { max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:9px; }
+#valuesTable { width:100%;border-collapse:collapse;font:12px ui-monospace,SFMono-Regular,Consolas,monospace; }
+#valuesTable th,#valuesTable td { padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap; }
+#valuesTable th { position:sticky;top:0;background:#132035;color:var(--ink); }
+#valuesTable tr:nth-child(even) td { background:rgba(255,255,255,.02); }
+.graph-panel { padding:16px; }.graph-head { display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px; }.graph-head h1 { margin:0;font-size:20px; }.graph-head p { margin:3px 0 0;color:var(--muted);font:13px ui-monospace,SFMono-Regular,Consolas,monospace; }.graph-tools { display:flex;gap:5px;align-items:center; }.graph-tools .text-button { margin-left:6px;white-space:nowrap; }.graph-tools button { width:30px;height:30px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:#14243a;font-size:17px; }.graph-tools button:hover { border-color:var(--blue); }.graph-tools button.text-button { width:auto;height:auto;padding:6px 10px;border-color:transparent;background:transparent;font-size:13px; }.graph-panel canvas { display:block;width:100%; aspect-ratio:1.1; min-height:360px; border-radius:10px;background:#07111f;border:1px solid #1d314b;touch-action:none; }.plot-row { display:flex;gap:8px;margin-top:12px; }.plot-row input { padding:10px 11px;font-size:14px; }.plot-row button { padding:0 13px; }.graph-note { margin-top:8px; }
+@media(min-width:1100px){ .graph-panel canvas{ aspect-ratio:1.25; min-height:460px; } }
+.plot-list { display:flex;flex-wrap:wrap;gap:7px;margin-top:10px; }.plot-chip { display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 9px;border-radius:20px;background:#122032;border:1px solid var(--line);font:12px ui-monospace,SFMono-Regular,Consolas,monospace;color:#cddcee; }.plot-chip i { width:9px;height:9px;border-radius:50%;background:var(--chip);display:inline-block;flex:0 0 auto; }.plot-chip button { border:0;background:transparent;color:var(--muted);font-weight:800;cursor:pointer;padding:0 3px;font-size:13px;line-height:1; }.plot-chip button:hover { color:var(--danger); }
+.history-section { margin-top:18px;padding:14px 15px; }.history-title h2 { margin:0;color:var(--ink);font-size:14px;letter-spacing:0;text-transform:none; }.history { display:flex;flex-wrap:wrap;gap:8px;margin-top:12px; }.history-item { max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101f34;color:#bfd1e5;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;cursor:pointer;overflow-wrap:anywhere; }.history-item b { color:var(--accent);font-weight:500; }.empty-history { margin:0;color:var(--muted);font-size:13px; }
+dialog { max-width:660px;color:var(--ink);border:1px solid #345270;border-radius:14px;background:#102036;box-shadow:0 20px 80px rgba(0,0,0,.6);padding:26px; }dialog::backdrop{background:rgba(0,0,0,.65)} dialog h2{margin:0 0 8px}.dialog-close{position:absolute;right:10px;top:8px;border:0;background:transparent;color:var(--muted);font-size:26px}.help-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px 16px;margin-top:16px}.help-grid p{margin:0;padding:10px;border-radius:7px;background:#0c192b;font-size:13px}.help-grid b{display:block;margin-bottom:5px}.help-grid code{color:var(--accent);font-size:11px;overflow-wrap:anywhere}.dialog-note{color:var(--muted);font-size:13px}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.graph-panel{min-height:0}}@media(max-width:540px){.app-shell{padding:10px}.connection{display:none}.input-row{display:flex;flex-wrap:wrap}.input-row input{flex-basis:100%}.evaluate-button{width:100%;height:42px;margin-top:9px;order:3;flex-basis:100%}.help-grid{grid-template-columns:1fr}.key-row{gap:5px}.keyboard{gap:5px}.key{font-size:12px}.graph-panel{padding:11px}.graph-head{flex-direction:column;align-items:stretch}.graph-tools{width:100%;justify-content:flex-end}}
+
+/* Interfaz nocturna: contraste alto sin fondos claros ni colores saturados. */
+:root{--ink:#e2e8f0;--muted:#8d9aae;--panel:#10141d;--panel2:#181f2b;--line:#303a4a;--accent:#7892a8;--blue:#9aafc2;--danger:#bd7180}
+body{background:radial-gradient(ellipse at 12% 0%,#1b2432 0%,#0c1018 44%,#05070b 100%)}
+.app-shell{max-width:1580px;padding:24px}.topbar{padding:0 4px 20px;border-color:rgba(161,178,194,.18)}.brand-mark{background:linear-gradient(135deg,#9aabba,#596878);box-shadow:0 8px 20px rgba(10,14,20,.5)}
+.workspace{gap:14px}.calculator-panel,.graph-panel,.keyboard-section,.history-section{border:1px solid rgba(123,140,158,.25);background:linear-gradient(145deg,rgba(20,26,37,.96),rgba(9,12,18,.97));box-shadow:0 22px 60px rgba(0,0,0,.42);border-radius:18px}.graph-panel{border-color:rgba(130,151,168,.4);box-shadow:0 22px 60px rgba(0,0,0,.42),0 0 0 1px rgba(150,170,185,.04) inset}.calculator-panel{grid-area:calc;overflow:hidden}.graph-panel{grid-area:graph}.keyboard-section{grid-area:keyboard;overflow:hidden}
+@media(min-width:1100px){.workspace{grid-template-columns:minmax(0,1.52fr) minmax(390px,.92fr);grid-template-areas:'graph calc' 'graph keyboard';align-items:stretch}.graph-panel{min-height:760px}.keyboard-section{align-self:start}}
+.categories{padding:11px 14px;background:rgba(8,13,30,.26)}.categories button.active{background:linear-gradient(135deg,#3c4d91,#263a69);border-color:#657dce;box-shadow:0 5px 16px rgba(82,108,213,.18)}.templates{background:rgba(7,13,29,.25)}.templates button{background:#202d50;border-color:#354b79}.templates button:hover{background:#263b62}
+.display-card{background:linear-gradient(145deg,#131a25,#0b0f16);border-color:#343f50}.input-row input,.plot-row input{background:#080b10;border-color:#3b4657}.evaluate-button,.plot-row button{color:#edf2f7;background:linear-gradient(135deg,#526575,#344555);box-shadow:0 7px 18px rgba(0,0,0,.28)}.answer-card{border-color:rgba(123,145,161,.34);background:linear-gradient(115deg,rgba(47,60,73,.54),rgba(16,22,30,.76))}
+.graph-panel{padding:18px;background:linear-gradient(145deg,rgba(18,40,65,.96),rgba(10,21,42,.96))}.graph-panel canvas{border-color:#35557d;background:radial-gradient(circle at 50% 45%,#0d2038,#07101f 72%);box-shadow:inset 0 0 34px rgba(82,176,255,.07)}.graph-tools button{background:#1c2b4d;border-color:#3a5282}.plot-chip{background:#172944;border-color:#37517c}
+.keyboard-section{padding:14px;background:linear-gradient(145deg,rgba(17,22,31,.99),rgba(7,10,15,.99));border-color:rgba(115,136,154,.37)}.keyboard-heading{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px;color:#e5e9ee;font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}.keyboard-heading small{color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none}.keyboard-tabs{gap:7px}.keyboard-tabs button{background:#1a222e;border-color:#374352;color:#bbc5cf}.keyboard-tabs button.active{background:linear-gradient(135deg,#455563,#2b3742);border-color:#8393a0;color:#fff}.keyboard{gap:8px}.key-row{gap:8px}.key{min-height:44px;border-color:#394655;background:linear-gradient(145deg,#293440,#1a222c);box-shadow:0 3px 0 rgba(0,0,0,.32);color:#e8edf1}.key:hover{background:#384754;border-color:#8d9eaa;color:#fff;transform:translateY(-1px)}.key.action{background:linear-gradient(135deg,#3b5960,#2d454b);border-color:#75959b}.key.delete{background:linear-gradient(135deg,#563a42,#39262d);border-color:#94626c}.key-info{background:#0a0e15;border-color:#344150}.quick-tools button{background:#1b222c;border-color:#3a4656}.history-section{background:linear-gradient(145deg,rgba(20,25,34,.96),rgba(8,11,16,.98))}
+@media(max-width:1099px){.workspace{grid-template-areas:'graph' 'calc' 'keyboard'}.keyboard-section{border-radius:16px}}@media(max-width:540px){.app-shell{padding:12px}.keyboard-heading small{display:none}.key{min-height:41px}}
+/* Propuesta alternativa: consola científica nocturna. */
+:root{--ink:#f3eee3;--muted:#a89f8d;--panel:#161510;--panel2:#211f18;--line:#4d483c;--accent:#f4b942;--blue:#e3c985;--danger:#e46a55}
+body{background:#0c0c0a;color:var(--ink);font-family:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;background-image:linear-gradient(rgba(244,185,66,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(244,185,66,.025) 1px,transparent 1px);background-size:24px 24px}
+.app-shell{max-width:1280px;padding:14px}.topbar{padding:4px 2px 13px;border-bottom:1px solid #4e472f}.brand{font-family:Georgia,serif;letter-spacing:.8px}.brand b{color:#f4b942}.brand-mark{border-radius:4px;background:#f4b942;color:#17140d;box-shadow:none}.connection{color:#b8a77e}.dot{background:#f4b942;box-shadow:0 0 8px #f4b942}
+.workspace{gap:10px;margin-top:12px}.calculator-panel,.graph-panel,.keyboard-section,.history-section{border-radius:5px;border:1px solid #4b4536;background:#171611;box-shadow:none}.graph-panel{border-color:#77633a;box-shadow:none}.graph-panel,.calculator-panel{position:relative}.graph-panel:before,.calculator-panel:before,.keyboard-section:before{content:"";display:block;height:3px;background:linear-gradient(90deg,#f4b942 0 54px,transparent 54px)}
+.categories,.templates{padding:8px 10px;background:#12110d;gap:5px}.categories button,.templates button{border-radius:3px;font-size:11px;padding:6px 8px}.categories button.active{background:#3b3220;border-color:#b9903c;color:#ffe6aa;box-shadow:none}.templates button{background:#242016;border-color:#51452e;color:#e1cfaa}.display-card{margin:10px;padding:11px;border-radius:4px;border-color:#4b4536;background:#11100c}.display-card label,.answer-heading{color:#c7ad73}.input-row{gap:7px}.input-row input,.plot-row input{border-radius:3px;border-color:#5b513b;background:#090906;color:#ffe9b6;box-shadow:none}.input-row input:focus,.plot-row input:focus{border-color:#f4b942;box-shadow:0 0 0 2px rgba(244,185,66,.14)}.evaluate-button,.plot-row button{border-radius:3px;background:#f4b942;color:#17130b;box-shadow:none;font-family:inherit}.quick-tools{gap:5px}.quick-tools button{border-radius:3px;background:#211d14;border-color:#51462e;color:#d7c7a7}.hint,.result-meta,.graph-note{color:#a89f8d}.answer-card{min-height:96px;margin:0 10px 10px;border-radius:4px;border-color:#6d5a31;background:#1c1911}.answer-card output{color:#ffe6a8;font-size:16px}
+.graph-panel{padding:11px;background:#15140f}.graph-head h1{font-family:Georgia,serif;font-size:19px;color:#f3e9d1}.graph-head p{color:#c7ad73}.graph-tools button{border-radius:3px;border-color:#554b35;background:#201c13;color:#eadcbf}.graph-tools button:hover{border-color:#f4b942}.graph-panel canvas{border-radius:3px;border-color:#51482f;background:#080906;box-shadow:none}.plot-chip{border-radius:3px;background:#201c13;border-color:#4c442f;color:#dfd0b1}.table-section{border-color:#4a4333}.table-wrap{border-radius:3px}.table-controls input{background:#0a0a07;border-color:#544a34;color:#f5e5be}
+.keyboard-section{padding:10px;background:#14130e;border-color:#625334}.keyboard-heading{margin-bottom:9px;color:#ead9ae;font-family:Georgia,serif;letter-spacing:.04em}.keyboard-tabs{gap:4px;margin-bottom:6px}.keyboard-tabs button{border-radius:3px;padding:7px 3px;background:#211d14;border-color:#4e442e;color:#b7a989}.keyboard-tabs button.active{background:#4a3d22;border-color:#d09e3e;color:#ffe7ac}.keyboard{gap:5px}.key-row{gap:5px}.key{min-height:42px;border-radius:3px;border-color:#504831;background:#252117;color:#f1e5cb;box-shadow:0 2px 0 #090906;font-family:inherit}.key:hover{transform:none;background:#383021;border-color:#f4b942;color:#fff0c8}.key.action{background:#805d20;border-color:#e4b44b;color:#fff6dc}.key.delete{background:#512a25;border-color:#a85646;color:#ffe1da}.key-info{margin-top:7px;border-radius:3px;border-color:#514831;background:#0d0c09;color:#cbbd9e}.key-info b{color:#f4b942}.history-section{margin-top:12px;padding:10px;border-radius:5px;background:#14130e}.history-item{border-radius:3px;background:#201d14;border-color:#4d442e;color:#d8c9a8}.history-item b,.text-button{color:#f4b942}
+@media(max-width:540px){.app-shell{padding:8px}.topbar{padding-bottom:9px}.brand{font-size:19px}.graph-panel{padding:9px}.graph-panel canvas{min-height:300px}.keyboard-section{padding:8px}.key{min-height:40px;font-size:12px}.categories,.templates{padding:7px}.answer-card{min-height:84px}}
+/* Propuesta basada en la referencia: escritorio matemático claro y sereno. */
+:root{--ink:#33433f;--muted:#86938f;--panel:#ffffff;--panel2:#f7f9f8;--line:#e5ebe8;--accent:#83d1bc;--blue:#b9a17b;--danger:#d98989}
+body{color:var(--ink);background:linear-gradient(135deg,#f6faf8,#eaf0ee);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app-shell{max-width:1480px;padding:22px}.topbar{justify-content:center;position:relative;padding:0 2px 18px;border:0}.brand{position:absolute;left:0;font-size:19px;color:#42514d}.brand b{color:#6ab99f}.brand-mark{width:31px;height:31px;border-radius:8px;background:#c7eee0;color:#4a786a;box-shadow:none}.connection{margin-left:0;color:#8d9995}.dot{background:#7fd0b9;box-shadow:none}.ghost-button{position:absolute;right:0;border-color:#e0e7e4;color:#8a9692;background:#fff}
+.workspace{gap:16px;margin-top:4px}.calculator-panel,.graph-panel,.keyboard-section,.history-section{border:1px solid #e5ebe8;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 10px 28px rgba(64,85,78,.08)}.graph-panel:before,.calculator-panel:before,.keyboard-section:before{display:none}.graph-panel{border-color:#e3eae6;box-shadow:0 10px 28px rgba(64,85,78,.08)}
+.categories,.templates{background:#fff;border-color:#edf1ef;padding:10px 12px}.categories button,.templates button{border-radius:7px;color:#778580}.categories button.active{background:#dff5ed;border-color:#d0eadf;color:#427366;box-shadow:none}.templates button{background:#f4f7f6;border-color:#e5ece9;color:#61726c}.templates button:hover{color:#4a8e7a;border-color:#aadbc9}
+.display-card{margin:12px;padding:13px;border-color:#e6ece9;border-radius:10px;background:#fafcfb}.display-card label{color:#81918b}.input-row input,.plot-row input{color:#3f514b;background:#fff;border-color:#dce6e1}.input-row input:focus,.plot-row input:focus{border-color:#91cfbd;box-shadow:0 0 0 3px rgba(130,209,188,.18)}.evaluate-button,.plot-row button{color:#356256;background:#bfeada;box-shadow:none;border-radius:8px}.quick-tools button{background:#f3f8f6;border-color:#dce8e3;color:#668078}.hint,.result-meta,.graph-note{color:#83908c}.answer-card{margin:0 12px 12px;border-color:#d9eee6;border-radius:10px;background:linear-gradient(110deg,#effaf6,#fbfdfc)}.answer-heading{color:#7b9189}.answer-card output{color:#3d6055}
+.graph-panel{padding:13px;background:#fff}.graph-head{padding:0 2px}.graph-head h1{font-size:18px;font-weight:650;color:#40534c}.graph-head p{color:#8ca09a}.graph-tools{padding:4px;border-radius:8px;background:#fff;box-shadow:0 5px 16px rgba(64,85,78,.12)}.graph-tools button{background:#f6faf8;border-color:#e5ece9;color:#668078}.graph-tools button:hover{border-color:#8fd0bd}.graph-panel canvas{border-radius:5px;border-color:#e0e7e4;background:#fff;box-shadow:none}.plot-chip{border-radius:6px;background:#f6faf8;border-color:#dce8e3;color:#567168}.plot-chip button{color:#97a39f}.table-section{border-color:#e5ece8}.table-wrap{border-color:#e0e7e4}.table-controls input{color:#465851;background:#fff;border-color:#dce6e1}#valuesTable th{background:#f5f8f7;color:#52645d}#valuesTable tr:nth-child(even) td{background:#f9fbfa}
+.keyboard-section{padding:12px;border-color:#e4ebe8;background:#fdfefe}.keyboard-heading{color:#536760;margin-bottom:9px}.keyboard-heading small{color:#9aa6a2}.keyboard-tabs button{background:#f3f7f5;border-color:#e0e9e5;color:#7a8c86}.keyboard-tabs button.active{background:#dff3eb;border-color:#a9dcca;color:#457264}.key{min-height:43px;border-color:#e0e7e4;background:linear-gradient(145deg,#fff,#f2f6f4);box-shadow:0 2px 4px rgba(64,85,78,.08);color:#52645d}.key:hover{transform:translateY(-1px);background:#eff9f5;border-color:#99d4c2;color:#3f7969}.key.action{background:#bfeada;border-color:#9ad5c0;color:#376354}.key.delete{background:#fae9e7;border-color:#e4bbb5;color:#9d5952}.key-info{background:#f7faf9;border-color:#e0e9e5;color:#71817b}.key-info b,.text-button{color:#519781}.history-section{margin-top:16px;background:#fff}.history-item{background:#f5f8f7;border-color:#e0e9e5;color:#61756d}.history-item b{color:#5aa68e}
+@media(min-width:1100px){.workspace{grid-template-columns:minmax(190px,.28fr) minmax(0,1.55fr) minmax(340px,.8fr);grid-template-areas:'graph graph calc' 'graph graph keyboard'}.graph-panel{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto minmax(410px,1fr) auto auto;gap:10px}.graph-head{grid-column:1/-1;grid-row:1}.graph-panel canvas{grid-column:2;grid-row:2;min-height:410px}.plot-list{grid-column:1;grid-row:2;margin:0;display:flex;flex-direction:column;align-items:stretch;padding:9px;border-radius:9px;background:#f9fbfa;box-shadow:0 4px 12px rgba(64,85,78,.06)}.plot-chip{justify-content:space-between}.plot-row{grid-column:1;grid-row:3;margin:0;flex-direction:column}.plot-row button{height:37px;flex:0 0 37px}.graph-note{grid-column:2;grid-row:3;margin:0}.table-section{grid-column:1/-1;grid-row:4;margin-top:0}.calculator-panel{min-width:0}.keyboard-section{min-width:0}}
+@media(max-width:540px){.app-shell{padding:10px}.brand{position:static}.topbar{justify-content:space-between}.connection{display:none}.ghost-button{position:static}.graph-panel{padding:10px}.graph-panel canvas{min-height:305px}.keyboard-section{padding:9px}.key{min-height:41px}.answer-card{min-height:84px}}
+
+/* Rediseño solicitado: teclado integrado en el espacio de trabajo y menú compacto */
+:root{--ink:#e5e7eb;--muted:#9ca3af;--line:#343a43;--accent:#b8bec7;--blue:#d1d5db;--danger:#c58c8c}
+body{background:linear-gradient(145deg,#17191d,#0d0f12 70%);color:var(--ink)}
+.app-shell{max-width:1500px;padding:18px}
+.topbar{justify-content:flex-start;border-bottom:1px solid #2d3239;padding-bottom:14px}
+.brand{position:static;color:#e5e7eb}.brand b{color:#c4c8ce}
+.brand-mark{background:#d1d5db;color:#25282d;box-shadow:none;border-radius:9px}
+.connection{margin-left:auto;color:#a1a1aa}.dot{background:#aeb4bc;box-shadow:none}
+.workspace{display:grid;grid-template-columns:minmax(300px,.78fr) minmax(0,1.4fr);grid-template-areas:'calc graph' 'keyboard graph';gap:12px;align-items:stretch;margin-top:14px}
+.calculator-panel{grid-area:calc}.graph-panel{grid-area:graph;min-width:0;display:flex;flex-direction:column;gap:10px;padding:15px}
+.keyboard-section{grid-area:keyboard;align-self:start}
+.calculator-panel,.graph-panel,.keyboard-section,.history-section{border:1px solid #343941;border-radius:14px;background:#171a1f;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.categories{display:block;padding:12px 12px 8px;border:0;background:transparent}
+.menu-label{display:block;margin:0 0 7px;color:#a1a1aa;font-size:11px;text-transform:uppercase;letter-spacing:.09em}
+#categoryMenu{width:100%;padding:10px 12px;border:1px solid #41464f;border-radius:8px;background:#22262c;color:#e5e7eb;font:inherit;outline:none}
+#categoryMenu:focus{border-color:#aeb4bc}
+.templates{display:flex;flex-wrap:wrap;overflow:visible;min-height:0;padding:0 12px 12px;gap:6px}
+.templates button{padding:7px 9px;background:#25292f;border:1px solid #3a4048;border-radius:7px;color:#d1d5db;font-size:12px}
+.templates button:hover{background:#30353c;border-color:#777f89;color:#fff}
+.display-card{margin:0 12px 12px;padding:12px;background:#1d2025;border-color:#383e46}
+.input-row input,.plot-row input{background:#101216;color:#f3f4f6;border-color:#414750}
+.input-row input:focus,.plot-row input:focus{border-color:#aeb4bc;box-shadow:0 0 0 2px #aeb4bc22}
+.evaluate-button,.plot-row button,.key.action{background:#c7cbd1;color:#17191d;border:1px solid #d5d8dd;box-shadow:none}
+.quick-tools button{background:#24282e;border-color:#3d434c;color:#c6cbd2}
+.answer-card{margin:0 12px 12px;background:#202328;border-color:#3b4149}
+.answer-card output{color:#f3f4f6}
+.graph-head h1{color:#eceef1}.graph-head p{color:#9ca3af}
+.graph-tools{background:transparent;box-shadow:none}
+.graph-tools button{background:#24282e;border-color:#414750;color:#d1d5db}
+.graph-panel canvas{flex:1;min-height:440px;background:#111419;border-color:#3b414a;box-shadow:none}
+.plot-chip{background:#24282e;border-color:#414750;color:#d1d5db}
+.plot-row{margin-top:0}.graph-note{margin:0;color:#9ca3af}
+.keyboard-section{padding:13px;background:#171a1f}
+.keyboard-heading{color:#e5e7eb}.keyboard-heading small{color:#9ca3af}
+.keyboard-tabs button{background:#23272d;border-color:#3a4048;color:#b8bec7}
+.keyboard-tabs button.active{background:#414750;border-color:#777f89;color:#fff}
+.key{background:linear-gradient(145deg,#30353c,#24282e);border-color:#454b54;color:#e5e7eb;box-shadow:0 2px 0 #0c0d0f}
+.key:hover{background:#3a4048;border-color:#9ca3af;color:#fff}
+.key.action{background:#c7cbd1;border-color:#d5d8dd;color:#17191d}
+.key.delete{background:#3a2b2e;border-color:#705057;color:#f0c6cb}
+.key-info{background:#202328;border-color:#3c424a;color:#b9c0c8}.key-info b,.text-button{color:#d1d5db}
+.history-section{background:#171a1f}
+.history-item{background:#24282e;border-color:#414750;color:#d1d5db}.history-item b{color:#e5e7eb}
+@media(max-width:900px){.workspace{grid-template-columns:1fr;grid-template-areas:'graph' 'calc' 'keyboard'}.graph-panel canvas{min-height:340px}}
+@media(min-width:901px){.graph-panel{min-height:720px}.graph-panel canvas{min-height:500px}}
+@media(max-width:540px){.app-shell{padding:10px}.topbar{justify-content:space-between}.brand{font-size:18px}.graph-panel{padding:10px}.graph-panel canvas{min-height:300px}.key{min-height:39px}.keyboard-section{padding:9px}}
+
+
+.domain-panel{margin-top:12px;padding:13px;border:1px solid var(--line,#2f3843);border-radius:12px;background:rgba(255,255,255,.025)}
+.domain-panel h2{font-size:15px;margin:0 0 5px}.domain-panel .domain-help{font-size:12px;color:var(--muted,#8a9993);margin:0 0 10px;line-height:1.45}
+.domain-controls{display:flex;gap:7px}.domain-controls input{min-width:0;flex:1;padding:10px;border-radius:8px;border:1px solid var(--line,#2f3843);background:var(--panel,#111419);color:var(--ink,#f4f5f6)}
+.domain-controls button{padding:8px 12px;border-radius:8px;border:1px solid #dba93d;background:#f0b94b;color:#211b0d;font-weight:700}
+.domain-results{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.domain-result{padding:10px;border-radius:8px;background:rgba(240,185,75,.07);border:1px solid rgba(240,185,75,.22);min-width:0}
+.domain-result b{display:block;font-size:12px;color:#f0b94b;margin-bottom:5px}.domain-result span{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:540px){.domain-controls{flex-direction:column}.domain-results{grid-template-columns:1fr}}
+
+
+/* Se conserva el diseño original con herramientas matemáticas y graficadora. */
+.domain-panel{margin-top:12px;padding:13px}
+
+/* Correcciones de la vista previa: teclado accesible y panel de dominio legible */
+.graph-function-row #graphKeyboardToggle{flex:0 0 auto;padding:0 10px;border:1px solid #d6e3dc;border-radius:8px;background:#edf6f1;color:#3f6657;font-size:13px;font-weight:650;white-space:nowrap}
+.domain-panel{background:#edf7f2!important;border:1px solid #b8d9ca!important;color:#304b40!important}
+.domain-panel h2{color:#2f6652!important}
+.domain-panel .domain-help{color:#5f776d!important}
+.domain-result{background:#fff!important;border:1px solid #cfe4d9!important}
+.domain-result b{color:#36765d!important}
+.domain-result span{color:#304b40!important}
+.keyboard-section.keyboard-visible{display:block!important;position:static!important;transform:none!important;max-height:none!important;overflow:visible!important;grid-column:1/-1!important}
+@media(max-width:700px){.keyboard-section.keyboard-visible,.keyboard-section.mobile-open{display:block!important;position:fixed!important;left:5px!important;right:5px!important;bottom:calc(5px + env(safe-area-inset-bottom))!important;z-index:1000!important;max-height:61dvh!important;overflow:auto!important;transform:translateY(0)!important}.graph-function-row{flex-wrap:wrap}.graph-function-row input{flex:1 1 100%;order:0}.graph-function-row .f-tag{order:1}.graph-function-row #graphKeyboardToggle{order:2;min-height:38px}.graph-function-row #plotButton{order:3;min-height:38px}}
+
+</style>
+  
+<style id="v2-override">
+/* V2 - Gris minimalista inspirado en la referencia */
+body{background:radial-gradient(circle at 20% 0%,#2b3138 0%,#16191d 45%,#0f1114 100%)!important;color:#e5e7eb!important}
+.calculator-panel,.graph-panel,.keyboard-section,.history-section{background:linear-gradient(180deg,#22262c,#171a1f)!important;border-color:#3b414a!important}
+.display-card{background:#1c2025!important;border-color:#3a4048!important}
+.answer-card{background:linear-gradient(180deg,#1a1e23,#14171b)!important;border-color:#343942!important}
+.quick-tools{padding:8px;border-radius:10px;background:#171a1f;border:1px solid #30363f}
+.quick-tools button{background:#2a2f36!important;border-color:#434a54!important;color:#d5d9de!important}
+.input-row input,.plot-row input{background:#111317!important;border-color:#3b424c!important;color:#f3f4f6!important}
+.evaluate-button,.plot-row button{background:linear-gradient(180deg,#4a5665,#36404b)!important;color:#fff!important}
+.graph-panel{padding:16px!important}
+.graph-head{padding:8px 10px;background:#1a1e23;border:1px solid #323842;border-radius:12px;margin-bottom:14px}
+.graph-tools button{background:#2a2f36!important;border-color:#434a54!important}
+.graph-panel canvas{border-radius:14px!important;border:1px solid #2f3843!important}
+.keyboard-heading{padding:0 4px 10px;border-bottom:1px solid #30363f}
+.keyboard{gap:10px!important}
+.key-row{gap:10px!important}
+.key{min-height:54px!important;font-size:16px!important;border-radius:12px!important;background:linear-gradient(180deg,#2f353d,#242931)!important;border-color:#434a54!important}
+.key:hover{background:#39414b!important}
+.key.action{background:linear-gradient(180deg,#5a697a,#44515f)!important}
+.key.delete{background:linear-gradient(180deg,#64444b,#4a3136)!important}
+.key-info{background:#13161a!important;border-color:#2f3843!important}
+.plot-list{background:#1a1e23!important;border:1px solid #30363f;border-radius:12px;padding:10px}
+.plot-chip{background:#2a2f36!important;border-color:#434a54!important}
+#templates{background:#1a1e23!important;border-top:1px solid #2f343b}
+#templates button{background:#2b3037!important;border-color:#434a54!important}
+
+/* V3 — escritorio compacto, menú desplegable y controles integrados */
+.window-controls{display:flex;gap:7px;align-items:center;margin-right:3px}
+.window-controls i{display:block;width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+.window-controls .red{background:#e87979}.window-controls .yellow{background:#e8bd55}.window-controls .green{background:#65bd78}
+.topbar{gap:12px!important}
+.workspace{grid-template-columns:minmax(330px,.78fr) minmax(0,1.45fr)!important;grid-template-areas:'calc graph' 'keyboard graph'!important;gap:8px!important}
+.calculator-panel{border-radius:14px 14px 10px 10px!important}
+.keyboard-section{border-radius:10px 10px 14px 14px!important;margin-top:-1px}
+.categories{padding:12px 12px 8px!important}
+.menu-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.menu-toggle{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:10px 12px;border:1px solid #3c424b;border-radius:9px;background:#24282e;color:#e5e7eb;text-align:left}
+.menu-toggle .hamb{font-size:18px;line-height:1}
+.menu-current{color:#aeb4bc;font-size:12px;margin-left:auto}
+.menu-pop{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;margin:0 0 10px;border:1px solid #363c45;border-radius:10px;background:#13161a;box-shadow:0 14px 28px #0005}
+.menu-pop.open{display:grid;animation:menuIn .14s ease-out}
+.menu-pop button{padding:8px 9px;text-align:left;border:1px solid transparent;border-radius:7px;background:transparent;color:#bfc5cd;font-size:12px}
+.menu-pop button:hover,.menu-pop button.active{background:#2a3037;border-color:#454c56;color:#fff}
+@keyframes menuIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.graph-head{margin-bottom:2px!important}
+.graph-function-row{display:flex;gap:8px;align-items:center;padding:9px;border:1px solid #343a43;border-radius:11px;background:#171a1f}
+.graph-function-row .f-tag{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#e5e7eb;font:600 12px ui-monospace,monospace}
+.graph-function-row .f-dot{width:8px;height:8px;border-radius:50%;background:#55d6ee;box-shadow:0 0 10px #55d6ee55}
+.graph-function-row input{flex:1;min-width:0;background:#101317;border:1px solid #3a414a;border-radius:7px;color:#f3f4f6;padding:10px;font:13px ui-monospace,monospace}
+.graph-function-row button{background:#3b4652;color:#fff;border:1px solid #515d6b;border-radius:7px;padding:9px 12px}
+.graph-function-row input:focus{outline:0;border-color:#8d9aa8}
+.graph-panel canvas{min-height:0!important;aspect-ratio:1.22;flex:1}
+.plot-list{display:flex;gap:7px;flex-wrap:wrap;padding:0!important;background:transparent!important;border:0!important}
+.plot-chip{border-radius:8px!important}
+.graph-note{font-size:11px}
+@media(max-width:900px){.workspace{grid-template-columns:1fr!important;grid-template-areas:'graph' 'calc' 'keyboard'!important}.graph-panel canvas{min-height:330px!important}.calculator-panel{border-radius:14px!important}.keyboard-section{margin-top:0;border-radius:14px!important}}
+@media(max-width:540px){.window-controls{gap:5px}.window-controls i{width:9px;height:9px}.graph-function-row{flex-wrap:wrap}.graph-function-row .f-tag{width:100%}.graph-function-row input{flex-basis:65%}.menu-pop{grid-template-columns:1fr 1fr}.graph-panel canvas{aspect-ratio:1!important}}
+</style>
+
+
+<style id="mobile-keyboard-dock">
+/* UX móvil: teclado accesible desde cualquier punto, en un panel inferior plegable */
+#mobileKeyboardToggle{display:none}
+@media(max-width:700px){
+  body{padding-bottom:58px}
+  .app-shell{padding:9px 9px 76px}
+  .workspace{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'graph' 'calc'!important;gap:10px!important}
+  .graph-panel{padding:10px!important}
+  .graph-panel canvas{min-height:245px!important;aspect-ratio:1.08!important}
+  .calculator-panel{margin-bottom:4px}
+  .keyboard-section{
+    position:fixed!important;z-index:1000;left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));
+    width:auto;max-height:min(58dvh,470px);overflow:auto;overscroll-behavior:contain;
+    padding:10px!important;margin:0!important;border:1px solid #555d67!important;border-radius:16px!important;
+    background:rgba(27,30,35,.98)!important;box-shadow:0 12px 42px #0009!important;
+    transform:translateY(calc(100% - 51px));transition:transform .22s ease;
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+  }
+  .keyboard-section.mobile-open{transform:translateY(0)}
+  .keyboard-heading{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;gap:8px;min-height:31px;margin:0 0 8px!important;padding:3px 2px 9px!important;background:#1b1e23;border-bottom:1px solid #3b4149}
+  .keyboard-heading>span{font-size:12px;letter-spacing:.04em}
+  .keyboard-heading small{display:none}
+  #mobileKeyboardToggle{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-height:34px;padding:7px 11px;border:1px solid #555e69;border-radius:10px;background:#30353c;color:#f0f2f5;font-size:12px;font-weight:650;white-space:nowrap;touch-action:manipulation}
+  .keyboard-tabs{gap:5px;margin-bottom:8px}
+  .keyboard-tabs button{min-height:35px;padding:7px 3px;font-size:12px}
+  .keyboard{gap:6px}
+  .key-row{gap:6px}
+  .key{min-height:clamp(39px,6.3vh,48px)!important;padding:4px 2px!important;font-size:15px!important;border-radius:10px!important;touch-action:manipulation}
+  .key-info{font-size:11px;margin-top:8px}
+  .graph-function-row input{font-size:16px}
+  .plot-row input,.input-row input{font-size:16px}
+}
+@media(max-width:380px){
+  .keyboard-section{left:5px;right:5px;bottom:calc(5px + env(safe-area-inset-bottom));max-height:61dvh;padding:8px!important}
+  .key{min-height:37px!important;font-size:14px!important}
+  .key-row{gap:4px}.keyboard{gap:4px}
+  .graph-panel canvas{min-height:220px!important}
+}
+@media(min-width:701px){#mobileKeyboardToggle{display:none!important}}
+@media(prefers-reduced-motion:reduce){.keyboard-section{transition:none}}
+</style>
+
+
+<style id="aurea-reference-redesign">
+:root{--navy:#071522;--navy2:#0b1d2c;--panel:#102638;--panel2:#142d40;--line:#294457;--ink:#e9f2f8;--muted:#9eb1bf;--cyan:#38bde3;--cyan2:#169bc8;--key:#263e50;--key2:#314b5e}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 50% -15%,#17344a 0%,#091a28 48%,#06121d 100%)!important;color:var(--ink)!important}
+.topbar{height:58px!important;min-height:58px!important;display:flex!important;align-items:center!important;gap:14px!important;padding:8px 14px!important;background:rgba(7,21,34,.96)!important;border-bottom:1px solid var(--line)!important;position:sticky!important;top:0!important;z-index:80!important;backdrop-filter:blur(14px)}
+.window-controls{display:none!important}
+.hamburger-main{width:42px;height:42px;border:0;background:transparent;color:#f2f7fb;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border-radius:12px;cursor:pointer;flex:0 0 42px}
+.hamburger-main span{display:block;width:21px;height:2px;border-radius:2px;background:#e8f2f8}
+.hamburger-main:active{background:#183247}
+.brand{font-size:18px!important;letter-spacing:.2px!important;color:#f4f8fb!important}
+.brand-mark{color:var(--cyan)!important}
+.connection{margin-left:auto!important;font-size:11px!important;color:#9db3c2!important}
+.connection .dot{background:#36d69b!important}
+#helpButton{border:1px solid #355267!important;color:#d9e8f1!important;background:#10283a!important;border-radius:12px!important}
+.workspace{gap:12px!important}
+.calculator-panel,.graph-panel,.keyboard-section,.history-section{background:linear-gradient(180deg,#102638,#0b1d2b)!important;border:1px solid #294457!important;border-radius:18px!important;box-shadow:0 12px 32px #0003!important;color:var(--ink)!important}
+.calculator-panel{padding:14px!important}
+#categories{position:fixed!important;left:12px!important;top:64px!important;width:min(310px,calc(100vw - 24px))!important;z-index:100!important;pointer-events:none!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+#categories .menu-top{display:none!important}
+#categories .menu-pop{display:none!important;pointer-events:auto!important;background:#10283a!important;border:1px solid #35546a!important;border-radius:16px!important;padding:9px!important;box-shadow:0 18px 45px #0009!important;grid-template-columns:1fr 1fr!important;gap:6px!important;max-height:min(70vh,520px)!important;overflow:auto!important}
+#categories .menu-pop.open{display:grid!important}
+#categories .menu-pop button{min-height:44px!important;text-align:left!important;border:1px solid #2b465a!important;border-radius:11px!important;background:#183449!important;color:#dceaf2!important;padding:10px 12px!important;font-size:13px!important}
+#categories .menu-pop button.active{background:linear-gradient(135deg,#167fa8,#176b8b)!important;border-color:#38bde3!important;color:white!important}
+.templates{display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin:4px 0 12px!important}
+.templates button{min-height:38px!important;border:1px solid #35546a!important;border-radius:10px!important;background:#173247!important;color:#dceaf2!important;padding:7px 12px!important}
+.display-card{background:linear-gradient(180deg,#0b1c29,#0a1925)!important;border:1px solid #294457!important;border-radius:16px!important;padding:15px!important}
+.display-card label,.answer-heading,.keyboard-heading,.history-title h2{color:#dceaf2!important}
+.input-row input,.plot-row input,.graph-function-row input{background:#061521!important;border:1px solid #345269!important;border-radius:11px!important;color:#f4f8fb!important;min-height:48px!important}
+.evaluate-button,.plot-row button,#plotButton{background:linear-gradient(180deg,#28b9e4,#138bb7)!important;color:#041724!important;border:0!important;border-radius:11px!important;font-weight:700!important;min-height:44px!important}
+.quick-tools button{background:#142e42!important;border:1px solid #2e4b60!important;color:#bdd1de!important;border-radius:9px!important}
+.answer-card{background:#0a1b28!important;border:1px solid #294457!important;border-radius:16px!important;color:#f2f7fb!important}
+#result{color:#f6fbff!important}
+.result-meta,.hint,.graph-note,.domain-help{color:#9eb3c1!important}
+.keyboard-section{padding:12px!important}
+.keyboard-heading{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+.keyboard-heading span{font-size:14px!important;font-weight:700!important;letter-spacing:.07em!important;text-transform:uppercase!important}
+.keyboard-heading small{color:#8fa9ba!important}
+#mobileKeyboardToggle,#graphKeyboardToggle{background:#19364b!important;color:#e7f3f9!important;border:1px solid #3a5b70!important;border-radius:11px!important;min-height:40px!important}
+.keyboard-tabs button{background:#173247!important;color:#c8d9e4!important;border:1px solid #2c4a60!important;border-radius:9px!important}
+.keyboard-tabs button.active{background:#176d8d!important;color:#fff!important;border-color:#39bde3!important}
+.keyboard button{background:linear-gradient(180deg,#30495b,#20394b)!important;border:1px solid #3b586b!important;color:#f1f7fb!important;border-radius:10px!important;min-height:44px!important;box-shadow:0 2px 0 #06121c!important}
+.keyboard button:active{background:#176d8d!important}
+.graph-panel{padding:14px!important}
+.graph-head h1{color:#e8f2f8!important}
+.graph-head p{color:#9eb3c1!important}
+.graph-panel canvas{background:#07131d!important;border:1px solid #294457!important;border-radius:14px!important;max-width:100%!important}
+.domain-panel{background:linear-gradient(145deg,#12384a,#102d3d)!important;border:1px solid #28617a!important;border-radius:16px!important;color:#e7f4fa!important}
+.domain-result{background:#0c2332!important;border:1px solid #31566a!important;color:#e8f3f8!important;border-radius:12px!important}
+.domain-result b{color:#7fd7ee!important}
+.history-section{padding:14px!important}
+.history{color:#d9e7ef!important}
+button{transition:background .15s ease,border-color .15s ease,transform .1s ease}
+@media(max-width:760px){
+  body{padding:0!important}
+  .topbar{padding:7px 10px!important}
+  .connection{font-size:10px!important}
+  .workspace{display:flex!important;flex-direction:column!important;padding:8px!important;gap:10px!important}
+  .calculator-panel{order:1!important;width:100%!important;padding:11px!important}
+  .graph-panel{order:2!important;width:100%!important;padding:11px!important}
+  .keyboard-section{order:3!important;width:100%!important}
+  .history-section{margin:8px!important}
+  .templates{gap:6px!important}
+  .templates button{font-size:12px!important;min-height:36px!important;padding:6px 9px!important}
+  .input-row{gap:7px!important}
+  .input-row input{min-width:0!important;font-size:16px!important}
+  .evaluate-button{padding:0 12px!important}
+  .keyboard{gap:6px!important}
+  .keyboard button{min-height:43px!important;font-size:15px!important}
+  #graph{width:100%!important;height:auto!important;aspect-ratio:1.25!important}
+  .domain-results{grid-template-columns:1fr!important}
+  .graph-function-row{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
+  .graph-function-row input{flex:1 1 100%!important;min-width:0!important}
+}
+</style>
+
+
+<style id="aurea-exact-reference-layout">
+:root{color-scheme:dark}
+html,body{margin:0!important;min-height:100%!important;background:#071522!important;color:#eef5fa!important}
+body{font-family:Arial,Helvetica,sans-serif!important}
+main{width:100%!important;max-width:470px!important;min-height:100dvh!important;margin:0 auto!important;padding:0 12px 18px!important;background:linear-gradient(180deg,#0a1c2a 0%,#071522 100%)!important;box-shadow:0 0 50px #0007!important}
+.topbar{height:54px!important;min-height:54px!important;margin:0 -12px 0!important;padding:0 13px!important;display:flex!important;align-items:center!important;gap:12px!important;background:#0b1b28!important;border-bottom:1px solid #253b4b!important;position:sticky!important;top:0!important;z-index:120!important}
+.hamburger-main{width:28px!important;height:36px!important;flex:0 0 28px!important;gap:4px!important;padding:3px!important}
+.hamburger-main span{width:17px!important;height:1.7px!important;background:#dbe8f0!important}
+.brand{font-size:15px!important;font-weight:500!important;color:#e9f1f6!important}
+.brand-mark{display:none!important}
+.connection{display:none!important}
+#helpButton{margin-left:auto!important;width:30px!important;height:30px!important;border-radius:50%!important;background:transparent!important;border:0!important}
+.workspace{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;margin:0!important}
+.calculator-panel{order:1!important;width:100%!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;gap:0!important}
+#categories{position:fixed!important;top:58px!important;left:max(8px,calc((100vw - 446px)/2 + 8px))!important;width:min(310px,calc(100vw - 24px))!important;z-index:150!important}
+#categories .menu-top{display:none!important}
+#categories .menu-pop{background:#12293a!important;border:1px solid #385367!important;box-shadow:0 18px 45px #000b!important}
+.templates{display:none!important}
+.reference-modebar{height:39px!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important;align-items:stretch!important;gap:0!important;border-bottom:1px solid #263d4d!important;background:#0b1b28!important;margin:0 -12px!important;padding:0 7px!important}
+.reference-modebar button{border:0!important;border-radius:0!important;background:transparent!important;color:#a9bac5!important;font-size:10px!important;letter-spacing:.15px!important;padding:0 3px!important;min-width:0!important;position:relative!important}
+.reference-modebar button.mode-active{color:#f4f8fb!important}
+.reference-modebar button.mode-active:after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;background:#37bfe7;border-radius:2px}
+.display-card{order:1!important;min-height:178px!important;padding:15px 14px 10px!important;border:0!important;border-radius:0!important;background:linear-gradient(180deg,#0b1b28,#0b1b28)!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important}
+.display-card>label{display:none!important}
+.input-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+.input-row input{height:65px!important;min-height:65px!important;width:100%!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f4f7fa!important;text-align:right!important;font-size:25px!important;padding:6px 2px!important;box-shadow:none!important}
+.evaluate-button{align-self:flex-end!important;min-height:35px!important;padding:0 18px!important;border-radius:8px!important;font-size:13px!important}
+.quick-tools,.hint{display:none!important}
+.answer-card{order:2!important;min-height:30px!important;padding:0 15px 12px!important;border:0!important;border-radius:0!important;background:#0b1b28!important;display:flex!important;align-items:center!important;gap:8px!important}
+.answer-heading{display:none!important}
+#result{font-size:22px!important;text-align:right!important;width:100%!important;color:#f4f7fa!important}
+.result-meta{display:none!important}
+.keyboard-section{order:2!important;width:100%!important;margin:0!important;padding:0 8px 12px!important;border:0!important;border-radius:0!important;background:#0b1b28!important;box-shadow:none!important}
+.keyboard-heading{display:none!important}
+.keyboard-tabs{display:none!important}
+#keyboard{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;padding:6px 0 8px!important}
+#keyboard button{height:43px!important;min-height:43px!important;border:1px solid #344b5b!important;border-radius:7px!important;background:linear-gradient(180deg,#354b5b,#263b4b)!important;color:#f4f7fa!important;font-size:16px!important;font-weight:500!important;box-shadow:0 2px 0 #06121c!important}
+#keyboard button[data-key="sin("],#keyboard button[data-key="cos("],#keyboard button[data-key="tan("],#keyboard button[data-key="log("],#keyboard button[data-key="ln("]{background:#263e43!important;color:#c7dfad!important}
+#keyboard button:active{background:#177da0!important}
+.graph-panel{display:none!important;order:3!important;width:100%!important;margin:12px 0!important;padding:12px!important}
+.graph-panel.reference-graph-visible{display:flex!important}
+.graph-head h1{font-size:16px!important}
+.graph-function-row{display:flex!important;flex-wrap:wrap!important}
+.graph-function-row input{flex:1 1 100%!important;min-width:0!important}
+.graph-panel canvas{width:100%!important;height:auto!important;aspect-ratio:1.15!important}
+.domain-panel{margin-top:10px!important}
+.table-section{display:none!important}
+.history-section{display:none!important}
+@media(min-width:700px){
+  body{background:#eef2f5!important}
+  main{min-height:100vh!important;border-left:1px solid #20384a!important;border-right:1px solid #20384a!important}
+}
+@media(max-width:380px){
+  main{padding-left:8px!important;padding-right:8px!important}
+  .topbar{margin-left:-8px!important;margin-right:-8px!important}
+  .reference-modebar{margin-left:-8px!important;margin-right:-8px!important}
+  #keyboard{gap:4px!important}
+  #keyboard button{height:40px!important;min-height:40px!important}
+}
+</style>
+
+
+<style id="aurea-keyboard-layout-fix">
+/* Fix: the keyboard container holds rows; each row holds five keys. */
+#keyboard{
+  display:flex!important;
+  flex-direction:column!important;
+  grid-template-columns:none!important;
+  align-items:stretch!important;
+  gap:6px!important;
+  width:100%!important;
+}
+#keyboard .key-row{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#keyboard .key-row button{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  padding:0 3px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  touch-action:manipulation!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+}
+#keyboard .key-row button.radical{font-size:13px!important}
+#keyboard .key-row button.delete{background:linear-gradient(180deg,#69414a,#4a3038)!important}
+#keyboard .key-row button.action{background:linear-gradient(180deg,#187fa4,#11617f)!important;color:#fff!important}
+@media(max-width:380px){
+  #keyboard{gap:5px!important}
+  #keyboard .key-row{gap:5px!important}
+  #keyboard .key-row button{font-size:14px!important;min-height:42px!important}
+}
+</style>
+
+
+<style id="aurea-orange-reference-layout">
+:root{--orange:#f28a32;--orange2:#e97820;--green:#557c5b;--green2:#45684c;--charcoal:#202b2c;--charcoal2:#293536;--key:#354243;--ink:#f3f1e9;--muted:#b8c0b9}
+html,body{margin:0!important;min-height:100%!important;background:#101818!important;color:var(--ink)!important;font-family:Arial,Helvetica,sans-serif!important}
+.app-shell{width:100%!important;max-width:480px!important;min-height:100dvh!important;margin:0 auto!important;padding:0 10px 10px!important;background:#202b2c!important;box-shadow:0 0 40px #0008!important}
+.topbar{height:54px!important;min-height:54px!important;margin:0 -10px!important;padding:0 14px!important;display:flex!important;align-items:center!important;gap:13px!important;background:var(--orange)!important;border:0!important;position:sticky!important;top:0!important;z-index:200!important}
+.hamburger-main{width:38px!important;height:40px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:5px!important;background:transparent!important;border:0!important;border-radius:8px!important}
+.hamburger-main span{display:block!important;width:22px!important;height:2px!important;background:#fff!important;border-radius:2px!important}
+.brand{color:#fff!important;font-size:17px!important;font-weight:700!important}
+.brand-mark{display:none!important}.window-controls,.connection{display:none!important}
+#helpButton{margin-left:auto!important;background:transparent!important;border:0!important;color:#fff!important;font-size:19px!important}
+.workspace{display:flex!important;flex-direction:column!important;gap:8px!important;padding:8px 0 0!important;margin:0!important}
+.calculator-panel{order:1!important;width:100%!important;display:flex!important;flex-direction:column!important;gap:7px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#categories{position:fixed!important;left:max(10px,calc((100vw - 460px)/2 + 10px))!important;top:58px!important;width:min(330px,calc(100vw - 20px))!important;z-index:300!important}
+#categories .menu-top{display:none!important}
+#categories .menu-pop{display:none!important;grid-template-columns:1fr 1fr!important;gap:7px!important;padding:10px!important;background:#263536!important;border:2px solid var(--orange)!important;border-radius:13px!important;box-shadow:0 16px 36px #000b!important;max-height:75vh!important;overflow:auto!important}
+#categories .menu-pop.open{display:grid!important}
+#categories .menu-pop button{min-height:44px!important;border:0!important;border-radius:9px!important;background:#476c50!important;color:#fff!important;text-align:left!important;padding:9px 11px!important;font-weight:600!important}
+#categories .menu-pop button.active{background:var(--orange)!important;color:#fff!important}
+.templates{order:1!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:0!important;padding:9px!important;min-height:100px!important;background:#293536!important;border:2px solid #435050!important;border-radius:13px!important}
+.templates button{min-width:0!important;min-height:42px!important;border:0!important;border-radius:9px!important;background:#557c5b!important;color:#fff!important;font-size:19px!important;font-weight:700!important;padding:5px!important}
+.templates button:first-child{background:var(--orange)!important}
+.templates button:active{filter:brightness(1.2)}
+.reference-modebar{display:none!important}
+.display-card{order:2!important;padding:6px 8px!important;margin:0!important;background:#202b2c!important;border:1px solid #3e4c4c!important;border-radius:9px!important;box-shadow:none!important}
+.display-card>label,.quick-tools,.hint{display:none!important}
+.input-row{display:flex!important;gap:6px!important;align-items:center!important}
+.input-row input{height:38px!important;min-height:38px!important;min-width:0!important;flex:1!important;padding:5px 9px!important;border:1px solid #596766!important;border-radius:7px!important;background:#182222!important;color:#fff!important;font-size:16px!important}
+.evaluate-button{height:36px!important;min-height:36px!important;padding:0 12px!important;border:0!important;border-radius:7px!important;background:var(--orange)!important;color:#fff!important;font-weight:700!important}
+.answer-card{display:none!important}
+.graph-panel{order:2!important;display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;margin:0!important;padding:9px!important;background:#293536!important;border:2px solid var(--orange)!important;border-radius:14px!important;box-shadow:none!important}
+.graph-head{display:none!important}
+.graph-function-row{display:flex!important;gap:6px!important;align-items:center!important;margin:0!important}
+.graph-function-row .f-tag{display:none!important}
+.graph-function-row input{height:36px!important;min-height:36px!important;min-width:0!important;flex:1!important;background:#182222!important;border:1px solid #596766!important;border-radius:7px!important;color:#fff!important;font-size:15px!important;padding:5px 8px!important}
+#graphKeyboardToggle{display:none!important}
+#plotButton{height:36px!important;min-height:36px!important;padding:0 12px!important;background:var(--orange)!important;color:#fff!important;border:0!important;border-radius:7px!important;font-weight:700!important}
+#plotList{margin:0!important}
+#graph{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1.08!important;background:#263536!important;border:0!important;border-radius:7px!important}
+.graph-note,.domain-panel,.table-section{display:none!important}
+.keyboard-section{order:3!important;width:100%!important;margin:0!important;padding:8px!important;background:#293536!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
+.keyboard-heading{display:none!important}
+.keyboard-tabs{display:none!important}
+#keyboard{display:flex!important;flex-direction:column!important;gap:6px!important;width:100%!important}
+#keyboard .key-row{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;width:100%!important}
+#keyboard .key-row button{height:48px!important;min-height:48px!important;width:100%!important;min-width:0!important;border:0!important;border-radius:8px!important;background:#354344!important;color:#f4f3eb!important;font-size:17px!important;font-weight:600!important;box-shadow:0 3px 0 #172020!important}
+#keyboard .key-row button[data-key="="],#keyboard .key-row button.action{background:var(--green)!important}
+#keyboard .key-row button.delete{background:#b95d35!important}
+#keyInfoBar{display:none!important}
+.history-section{display:none!important}
+@media(max-width:380px){
+ .app-shell{padding-left:7px!important;padding-right:7px!important}
+ .topbar{margin-left:-7px!important;margin-right:-7px!important}
+ .templates{gap:5px!important;padding:7px!important}
+ .templates button{min-height:39px!important;font-size:17px!important}
+ #keyboard .key-row{gap:5px!important}
+ #keyboard .key-row button{height:44px!important;min-height:44px!important;font-size:15px!important}
+}
+@media(min-width:700px){body{background:#e9e5dd!important}.app-shell{min-height:100vh!important}}
+</style>
+
+<style id="aurea-mobile-fit">
+html,body{height:100%!important;overflow:hidden!important}
+body{padding:0!important}
+.app-shell{display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;max-width:480px!important;padding:0 8px calc(8px + env(safe-area-inset-bottom))!important;overflow:hidden!important}
+.topbar{flex:0 0 48px!important;height:48px!important;min-height:48px!important;margin:0 -8px!important}
+.view-switch{flex:0 0 auto;display:flex;gap:6px;padding:6px 0 0}
+.view-switch button{flex:1;height:34px;border:0;border-radius:9px;background:#354344;color:#d9ddd4;font-weight:700;font-size:14px}
+.view-switch button.on{background:#f28a32;color:#fff}
+.workspace{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:6px 0 0!important}
+
+/* ---- Modo CALCULAR ---- */
+.app-shell .calculator-panel{flex:1 1 0!important;height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:0!important;overflow:hidden!important}
+.app-shell .templates{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;grid-template-columns:none!important;min-height:0!important;flex:0 0 auto!important;padding:6px!important;gap:6px!important}
+.app-shell .templates button{flex:0 0 auto!important;min-width:44px!important;height:38px!important;padding:0 12px!important;font-size:14px!important}
+.app-shell .display-card{display:block!important;flex:0 0 auto!important;min-height:0!important;padding:6px 8px!important}
+.app-shell .answer-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;flex:1 1 0!important;min-height:0!important;overflow:auto!important;padding:8px 10px!important;gap:4px!important;background:#293536!important;border:1px solid #435050!important;border-radius:12px!important}
+.app-shell .answer-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;color:#b8c0b9!important;font-size:11px!important}
+.app-shell .answer-heading .text-button{color:#f28a32!important}
+.app-shell #result{font-size:22px!important;text-align:left!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;margin:0!important}
+.app-shell .result-meta{display:block!important;color:#b8c0b9!important;font-size:12px!important;margin:0!important}
+.app-shell .history-section{display:block!important;flex:0 0 auto!important;max-height:56px!important;overflow:auto!important;margin:0!important;padding:5px 8px!important;background:#293536!important;border:1px solid #435050!important;border-radius:10px!important}
+.app-shell .history-title h2{font-size:11px!important;color:#b8c0b9!important}
+.app-shell .history{margin-top:4px!important;gap:5px!important;flex-wrap:nowrap!important;overflow-x:auto!important}
+.app-shell .history-item{flex:0 0 auto!important;white-space:nowrap!important;padding:4px 8px!important}
+body[data-view="graph"] .app-shell .templates,
+body[data-view="graph"] .app-shell .display-card,
+body[data-view="graph"] .app-shell .answer-card,
+body[data-view="graph"] .app-shell .history-section{display:none!important}
+body[data-view="graph"] .app-shell .calculator-panel{flex:0 0 0!important;height:0!important;gap:0!important}
+
+/* ---- Modo GRAFICAR ---- */
+body[data-view="calc"] .app-shell .graph-panel{display:none!important}
+.app-shell .graph-panel{flex:1 1 0!important;min-height:0!important;order:1!important;padding:7px!important;gap:6px!important;overflow:hidden!important}
+.app-shell .graph-head{display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important}
+.app-shell .graph-head>div:first-child{flex:1;min-width:0}
+.app-shell .graph-head h1{display:none!important}
+.app-shell .graph-head p{margin:0!important;font-size:11px!important;color:#b8c0b9!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-shell .graph-tools{display:flex!important;gap:5px!important;padding:0!important;background:transparent!important}
+.app-shell .graph-tools button{width:40px!important;height:36px!important;border:0!important;border-radius:8px!important;background:#354344!important;color:#fff!important;font-size:20px!important}
+.app-shell .graph-tools button.text-button{width:auto!important;padding:0 10px!important;font-size:13px!important;background:#6a3d2a!important}
+.app-shell .graph-function-row{flex:0 0 auto!important}
+.app-shell .plot-list{flex:0 0 auto!important;flex-wrap:nowrap!important;overflow-x:auto!important;margin:0!important;gap:6px!important}
+.app-shell .plot-chip{flex:0 0 auto!important;white-space:nowrap!important}
+.app-shell #graph{flex:1 1 0!important;min-height:120px!important;height:auto!important;aspect-ratio:auto!important;width:100%!important}
+.app-shell .domain-panel{display:block!important;flex:0 0 auto!important;margin:0!important;padding:6px 8px!important;background:#202b2c!important;border:1px solid #435050!important;border-radius:10px!important}
+.app-shell .domain-panel h2{display:none!important}
+.app-shell .domain-help{color:#b8c0b9!important;font-size:11px!important;margin:0 0 5px!important;max-height:2.7em;overflow:hidden}
+.app-shell .domain-results{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;margin:0!important}
+.app-shell .domain-result{background:#293536!important;border:1px solid #435050!important;padding:4px 8px!important}
+.app-shell .domain-result b{color:#f28a32!important;font-size:11px!important;margin:0 0 2px!important}
+.app-shell .domain-result span{color:#f3f1e9!important;font-size:13px!important}
+
+/* ---- Teclado fijo abajo ---- */
+.app-shell .keyboard-section,.app-shell .keyboard-section.mobile-open,.app-shell .keyboard-section.keyboard-visible{flex:0 0 auto!important;order:2!important;position:static!important;transform:none!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:6px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:12px!important}
+.app-shell .keyboard-heading,#mobileKeyboardToggle,#graphKeyboardToggle{display:none!important}
+.app-shell .keyboard-tabs{display:flex!important;gap:4px!important;margin:0 0 5px!important}
+.app-shell .keyboard-tabs button{flex:1!important;min-width:0!important;min-height:28px!important;height:28px!important;padding:0 2px!important;font-size:11.5px!important;border:0!important;border-radius:7px!important;background:#354344!important;color:#d9ddd4!important}
+.app-shell .keyboard-tabs button.active{background:#f28a32!important;color:#fff!important}
+#keyboard{gap:5px!important}
+#keyboard .key-row{gap:5px!important}
+#keyboard .key-row button{height:clamp(38px,5.6dvh,46px)!important;min-height:0!important;font-size:15px!important}
+@media(max-height:640px){#keyboard .key-row button{height:34px!important;font-size:14px!important}.app-shell .keyboard-tabs button{height:24px!important;min-height:0!important}}
+
+/* ajustes de orden y espacio */
+.app-shell .templates{order:1!important}.app-shell .display-card{order:2!important}.app-shell .answer-card{order:3!important}.app-shell .history-section{order:4!important}
+.app-shell .graph-panel{position:relative!important}
+.app-shell .graph-head{position:absolute!important;top:104px!important;right:14px!important;z-index:5!important;width:auto!important;flex-wrap:nowrap!important}
+.app-shell .graph-head>div:first-child{display:none!important}
+.app-shell .graph-tools button{width:36px!important;height:34px!important;background:rgba(53,67,68,.92)!important}
+.app-shell .graph-tools button.text-button{background:rgba(106,61,42,.92)!important}
+.app-shell .domain-help{display:none!important}
+body[data-view="graph"] #keyboard .key-row button{height:clamp(34px,4.9dvh,40px)!important}
+body[data-view="graph"] .app-shell .keyboard-tabs button{height:24px!important;min-height:0!important}
+
+/* Gráfica a pantalla completa: sin panel de Dominio/Imagen ni historial en modo graficar */
+.app-shell .domain-panel,.app-shell .graph-note,.app-shell .table-section{display:none!important}
+body .app-shell .history-section,body[data-view] .app-shell .history-section{display:none!important}
+.app-shell .graph-panel{padding:6px!important;gap:6px!important}
+.app-shell #graph{flex:1 1 0!important;min-height:0!important;height:100%!important}
+</style>
+</head>
+  <body data-view="calc">
+    <main class="app-shell">
+      <header class="topbar">
+        <button id="hamburgerMenu" class="hamburger-main" type="button" aria-label="Abrir menú de herramientas" aria-expanded="false"><span></span><span></span><span></span></button>
+        <div class="window-controls" aria-hidden="true"><i class="red"></i><i class="yellow"></i><i class="green"></i></div>
+        <div class="brand"><span class="brand-mark">∫</span><span>Áurea <b>CAS</b></span></div>
+        <div class="connection"><span class="dot"></span> Funciona sin internet</div>
+        <button id="helpButton" class="ghost-button" aria-label="Abrir ayuda">?</button>
+      </header>
+      <nav class="view-switch" aria-label="Modo"><button type="button" class="on" data-view="calc">Calcular</button><button type="button" data-view="graph">Graficar</button></nav>
+
+      <section class="workspace">
+        <aside class="graph-panel" aria-label="Gráfica 2D">
+          <div class="graph-head">
+            <div><h1>Gráfica 2D</h1><p id="graphLabel">y = sin(x)</p></div>
+            <div class="graph-tools">
+              <button id="zoomOut" title="Alejar">−</button><button id="zoomIn" title="Acercar">+</button><button id="resetGraph" title="Restablecer vista">⌂</button><button id="clearPlots" class="text-button" title="Borrar todas las funciones">Borrar</button>
+            </div>
+          </div>
+          <div class="graph-function-row"><span class="f-tag"><i class="f-dot"></i> f(x)</span><input id="plotExpression" inputmode="none" placeholder="Escribe una función, por ejemplo sin(x)" aria-label="Función para graficar" /><button id="graphKeyboardToggle" type="button" title="Mostrar teclado matemático" aria-expanded="false">⌨ Teclado</button><button id="plotButton" title="Añadir función">＋ Añadir</button></div>
+          <div id="plotList" class="plot-list" aria-label="Funciones graficadas"></div>
+          <canvas id="graph" width="760" height="540" aria-label="Plano cartesiano"></canvas>
+          <p class="graph-note">Usa la rueda del ratón para acercar; arrastra el plano para moverlo. Puedes graficar varias funciones a la vez.</p>
+          <section class="domain-panel" aria-label="Dominio e imagen de la función que se está escribiendo">
+            <h2>Dominio e imagen</h2>
+            <p class="domain-help" id="domainHelp">Escribe una función en el campo de gráfica; el dominio y la imagen se actualizarán automáticamente.</p>
+            <div class="domain-results" aria-live="polite"><div class="domain-result"><b>Dominio</b><span id="domainValue">—</span></div><div class="domain-result"><b>Imagen (rango)</b><span id="rangeValue">—</span></div></div>
+          </section>
+
+          <div class="table-section">
+            <button id="toggleTable" class="text-button" aria-expanded="false">Ver tabla de valores</button>
+            <div id="tableControls" class="table-controls" hidden>
+              <label>Desde <input id="tableMin" type="number" value="-10" step="any" inputmode="decimal" /></label>
+              <label>Hasta <input id="tableMax" type="number" value="10" step="any" inputmode="decimal" /></label>
+              <label>Paso <input id="tableStep" type="number" value="1" step="any" min="0.0001" inputmode="decimal" /></label>
+            </div>
+            <div id="tableWrap" class="table-wrap" hidden><table id="valuesTable"></table></div>
+          </div>
+        </aside>
+
+        <section class="calculator-panel" aria-label="Calculadora CAS">
+          <nav id="categories" class="categories" aria-label="Categorías de cálculo"></nav>
+          <div id="templates" class="templates" aria-label="Plantillas de operación"></div>
+
+          <div class="reference-modebar" aria-label="Modos de calculadora">
+            <button type="button" class="mode-active" data-mode="basic">BÁSICA</button>
+            <button type="button" data-category="algebra">AVANZADA</button>
+            <button type="button" data-category="trig">TRIG.</button>
+            <button type="button" data-category="funciones">FUNC.</button>
+            <button type="button" data-mode="graph">GRAF.</button>
+          </div>
+          <div class="display-card">
+            <label for="expression">Expresión</label>
+            <div class="input-row">
+              <input id="expression" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="none" enterkeyhint="done" placeholder="Ej.: diff(x^3 + 4*x, x)" />
+              <button id="evaluateButton" class="evaluate-button">Calcular <span>↵</span></button>
+            </div>
+              <div class="quick-tools" aria-label="Herramientas rápidas"><button type="button" data-quick="ans">Usar último resultado</button><button type="button" data-quick="deg(">Grados → radianes</button><button type="button" data-quick="nsolve(">Raíz numérica</button></div>
+            <p id="hint" class="hint">Usa el teclado matemático compartido: toca primero esta expresión o el campo de la gráfica y luego escribe con las teclas de abajo.</p>
+          </div>
+
+          <section class="answer-card" aria-live="polite">
+            <div class="answer-heading"><span>Resultado</span><button id="copyButton" class="text-button" title="Copiar resultado">Copiar</button></div>
+            <output id="result">Listo para calcular.</output>
+            <p id="resultMeta" class="result-meta"></p>
+          </section>
+<section class="history-section">
+        <div class="history-title"><h2>Historial</h2><button id="clearHistory" class="text-button">Borrar</button></div>
+        <div id="history" class="history"><p class="empty-history">Aún no hay operaciones.</p></div>
+      </section>
+
+        </section>
+        <section class="keyboard-section" aria-label="Teclado matemático">
+          <div class="keyboard-heading"><span>Teclado matemático</span><small id="keyboardTarget">Escribiendo en calculadora</small><button id="mobileKeyboardToggle" type="button" aria-expanded="false">Mostrar teclado ＋</button></div>
+          <div id="keyboardTabs" class="keyboard-tabs"></div>
+          <div id="keyboard" class="keyboard" aria-label="Teclado matemático"></div>
+          <p id="keyInfoBar" class="key-info">Toca cualquier botón del teclado para ver aquí una breve explicación.</p>
+        </section>
+      </section>
+
+      
+    </main>
+
+    <dialog id="helpDialog">
+      <button id="closeHelp" class="dialog-close" aria-label="Cerrar">×</button>
+      <h2>Guía rápida</h2>
+      <p>Todo se procesa en este equipo. No hay cuentas, servidor ni conexión requerida.</p>
+      <div class="help-grid">
+        <p><b>Aritmética</b><code>(2+3)^4 / 5</code></p>
+        <p><b>Derivada</b><code>diff(x^3 + sin(x), x)</code></p>
+        <p><b>Integral</b><code>integrate(x^2 + cos(x), x)</code></p>
+        <p><b>Integral definida</b><code>integrate(sin(x), x, 0, pi)</code></p>
+        <p><b>Ecuación</b><code>solve(x^2 - 5*x + 6 = 0, x)</code></p>
+        <p><b>Factorizar</b><code>factor(x^2 - 9)</code></p>
+        <p><b>Expandir</b><code>expand((x+2)*(x-2))</code></p>
+        <p><b>Graficar</b><code>plot(sin(x)*x)</code></p>
+        <p><b>Raíz numérica</b><code>nsolve(cos(x)-x, x, 1)</code></p>
+        <p><b>Grados</b><code>sin(deg(30))</code></p>
+        <p><b>Dominio</b><code>dominio(sqrt(x-2))</code></p>
+        <p><b>Imagen</b><code>imagen(x^2+1)</code></p>
+      </div>
+      <p class="dialog-note">Novedades: <code>ans</code> reutiliza el último resultado, <code>deg(ángulo)</code> convierte grados a radianes y <code>nsolve(expresión, variable, inicio)</code> encuentra una raíz aproximada. Las gráficas se guardan solo en este navegador.</p>
+    </dialog>
+    <script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const expression = $('expression'), result = $('result'), resultMeta = $('resultMeta');
+  const categoryEl = $('categories'), templatesEl = $('templates'), keyboardEl = $('keyboard'), tabsEl = $('keyboardTabs');
+
+  const categories = [
+    ['aritmetica', 'Aritmética', ['+', '-', '×', '/', '%', '^', '( )/( )', 'abs()', 'sqrt()', '!', 'ans']],
+    ['algebra', 'Álgebra', ['x', 'y', 'z', '(x+a)(x-a)', 'simplify()']],
+    ['factor', 'Factorización', ['factor()', 'expand()', 'factor(x^2-9)', 'expand((x+2)*(x-2))']],
+    ['trig', 'Trigonometría', ['sin()', 'cos()', 'tan()', 'asin()']],
+    ['log', 'Logaritmos', ['ln()', 'log10()', 'log(10, x)']],
+    ['ecuaciones', 'Ecuaciones', ['solve()', 'solve(x^2-1=0, x)', 'solve(x^3-6*x^2+11*x-6=0, x)', 'solve(sin(x)=0.5, x)', 'nsolve(cos(x)-x, x, 1)', '=']],
+    ['funciones', 'Funciones', ['f(x)', 'sqrt()', 'abs()', 'root(, 2)']],
+    ['derivadas', 'Derivadas', ['diff()', 'diff(x^2, x)', 'diff(x^3, x, 2)', 'diff(sin(x)*x, x)', 'diff(ln(x), x)']],
+    ['integrales', 'Integrales', ['integrate()', 'integrate(x^2, x)', 'integrate(1/x, x)', 'integrate(x, x, 0, 1)', 'integrate(sin(x), x, 0, pi)']],
+    ['dominio', 'Dominio e imagen', ['dominio()', 'imagen()', 'dominio(sqrt(x-2))', 'imagen(x^2+1)', 'dominio((x+4)/(x-5))', 'imagen(1/x)']],
+    ['graficos', 'Gráficos 2D', ['plot(sin(x))', 'plot(x^2)', 'plot(cos(x)*x)']]
+  ];
+  const keyboardTabs = {
+    '123': [['7','8','9','/','^'],['4','5','6','×','sqrt('],['1','2','3','-','('],['0','.', '=','+',')'],['x','y','π','e','DEL']],
+    'f(x)': [['sin(','cos(','tan(','ln(','log10('],['asin(','acos(','atan(','log(','exp('],['diff(','integrate(','nsolve(','sqrt(','n!'],['factor(','expand(','simplify(','plot(','deg('],['(',')',',','=','DEL']],
+    'Más': [['solve(','dominio(','imagen(','nsolve(','deg('],['ans','%','abs(','root(','^'],['x','y','z','a','b'],['c','k','t','π','e'],['(',')',',','=','DEL']],
+    'Rel/Sim': [['<','>','≤','≥','≠'],['∈','∉','⊂','∪','∩'],['∞','∑','∏','∂','∇'],['[',']','{','}','DEL'],['a','b','c','k','t']],
+    'Constantes': [['π','e','i','φ','∞'],['10^','e^','2^','log2(','log('],['a','b','c','k','t'],['(',')','.',',','DEL'],['x','y','z','=','CLEAR']]
+  };
+  let activeCategory = 'aritmetica', activeTab = '123';
+
+  // Lo que se inserta en la expresión (dataset.key / dataset.template) no cambia;
+  // esto solo mejora lo que el usuario VE en el botón, para símbolos que confunden.
+  const DISPLAY = {
+    'sqrt(': '√(', 'sqrt()': '√( )',
+    'root(': 'ⁿ√(', 'root(, 2)': 'ⁿ√( )',
+    'diff(': 'd/dx(',
+    'integrate(': '∫(',
+    'asin(': 'sin⁻¹(', 'acos(': 'cos⁻¹(', 'atan(': 'tan⁻¹(',
+    'log10(': 'log₁₀(', 'log10()': 'log₁₀( )',
+    'log2(': 'log₂(',
+    'exp(': 'eˣ(','dominio(':'Dom(','imagen(':'Img(','simplify(':'simpl(','dominio()':'Dom( )','imagen()':'Img( )','diff()':'d/dx( )','integrate()':'∫( )',
+    '10^': '10ˣ', '2^': '2ˣ', 'e^': 'eˣ',
+  };
+  const BIG_SYMBOL_KEYS = new Set(['sqrt(', 'sqrt()', 'root(', 'root(, 2)', 'integrate(']);
+
+  // El teclado matemático es el único teclado de la aplicación y escribe en
+  // el último campo tocado: cálculo principal o función para graficar.
+  const plotExpression = $('plotExpression');
+  let activeEditor = expression;
+  function selectEditor(field) {
+    activeEditor = field;
+    $('keyboardTarget').textContent = field === plotExpression ? 'Escribiendo en gráfica' : 'Escribiendo en calculadora';
+  }
+  [expression, plotExpression].forEach(field => field.addEventListener('focus', () => selectEditor(field)));
+  [keyboardEl, templatesEl, categoryEl, tabsEl, document.querySelector('.quick-tools')].forEach(el => {
+    el.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  });
+
+  // --- Explicación de cada botón, pensada para gente que no conoce los símbolos ---
+  const KEY_INFO = {
+    '+': ['Suma', 'Suma dos valores o expresiones.'],
+    '-': ['Resta', 'Resta el segundo valor del primero (también funciona como signo negativo).'],
+    '×': ['Multiplicación', 'Multiplica dos valores.'],
+    '÷': ['División', 'Divide el primer valor entre el segundo.'],
+    '/': ['Barra de fracción', 'Escribe una división o fracción. Ej.: (x+4)/(x-5) o 4/x. Usa paréntesis para agrupar numerador y denominador.'],
+    '%': ['Porcentaje / resto', 'Calcula el resto de una división. Uso: a % b.'],
+    '^': ['Potencia', 'Eleva la base al exponente indicado. Ej.: 2^3 = 8.'],
+    '(': ['Paréntesis de apertura', 'Agrupa una parte de la expresión para controlar el orden de las operaciones.'],
+    ')': ['Paréntesis de cierre', 'Cierra un grupo abierto con "(".'],
+    ',': ['Coma', 'Separa varios datos dentro de una función. Ej.: diff(x^2, x).'],
+    '=': ['Igual', 'Plantea una igualdad (ecuación) o marca el resultado final.'],
+    '.': ['Punto decimal', 'Escribe números con decimales. Ej.: 3.5.'],
+    'x': ['Variable x', 'La incógnita o variable más usada en funciones y ecuaciones.'],
+    'y': ['Variable y', 'Segunda variable, útil en sistemas de ecuaciones o gráficas.'],
+    'z': ['Variable z', 'Tercera variable, útil en sistemas o vectores.'],
+    'π': ['Pi (π)', 'Constante ≈ 3.14159: relación entre el perímetro de un círculo y su diámetro.'],
+    'e': ['Número e', 'Constante ≈ 2.71828, base de los logaritmos naturales y del crecimiento exponencial.'],
+    'i': ['Unidad imaginaria', 'i = √(−1). Se usa para trabajar con números complejos.'],
+    'φ': ['Número áureo (φ)', 'Constante ≈ 1.618, conocida como proporción áurea.'],
+    '∞': ['Infinito', 'Representa un valor que crece sin límite, muy usado en límites.'],
+    'DEL': ['Borrar', 'Borra el carácter antes del cursor, o el texto seleccionado si hay uno.'],
+    'CLEAR': ['Vaciar', 'Borra todo el contenido del campo de expresión.'],
+    'sqrt(': ['Raíz cuadrada — √', 'Calcula la raíz cuadrada de lo que escribas dentro. Ej.: sqrt(9) = 3.'],
+    'sqrt()': ['Raíz cuadrada — √', 'Calcula la raíz cuadrada de lo que escribas dentro. Ej.: sqrt(9) = 3.'],
+    'root(': ['Raíz de índice n', 'Escribe root(número, índice) para una raíz de ese índice. Ej.: root(8, 3) = 2.'],
+    'root(, 2)': ['Raíz de índice n', 'Escribe root(número, índice) para una raíz de ese índice. Ej.: root(8, 3) = 2.'],
+    'sin(': ['Seno', 'Función trigonométrica seno de un ángulo (en radianes).'],
+    'sin()': ['Seno', 'Función trigonométrica seno de un ángulo (en radianes).'],
+    'cos(': ['Coseno', 'Función trigonométrica coseno de un ángulo (en radianes).'],
+    'cos()': ['Coseno', 'Función trigonométrica coseno de un ángulo (en radianes).'],
+    'tan(': ['Tangente', 'Función trigonométrica tangente de un ángulo (en radianes).'],
+    'tan()': ['Tangente', 'Función trigonométrica tangente de un ángulo (en radianes).'],
+    'asin(': ['Arcoseno', 'Función inversa del seno: da el ángulo cuyo seno es el valor dado.'],
+    'asin()': ['Arcoseno', 'Función inversa del seno: da el ángulo cuyo seno es el valor dado.'],
+    'acos(': ['Arcocoseno', 'Función inversa del coseno.'],
+    'atan(': ['Arcotangente', 'Función inversa de la tangente.'],
+    'ln(': ['Logaritmo natural', 'Logaritmo en base e. Ej.: ln(e) = 1.'],
+    'ln()': ['Logaritmo natural', 'Logaritmo en base e. Ej.: ln(e) = 1.'],
+    'log(': ['Logaritmo', 'Logaritmo en la base que indiques. Uso: log(base, número).'],
+    'log10(': ['Logaritmo base 10', 'Logaritmo en base 10. Ej.: log10(100) = 2.'],
+    'log10()': ['Logaritmo base 10', 'Logaritmo en base 10. Ej.: log10(100) = 2.'],
+    'log(10, x)': ['Logaritmo con base', 'Ejemplo de logaritmo indicando la base: log(base, número).'],
+    'log2(': ['Logaritmo base 2', 'Logaritmo en base 2. Ej.: log2(8) = 3.'],
+    'exp(': ['Exponencial', 'Calcula e elevado al valor indicado (e^x).'],
+    'abs(': ['Valor absoluto', 'Distancia de un número a cero, siempre positiva. Ej.: abs(-5) = 5.'],
+    'abs()': ['Valor absoluto', 'Distancia de un número a cero, siempre positiva. Ej.: abs(-5) = 5.'],
+    'n!': ['Factorial', 'Multiplica un número por todos los enteros positivos menores. Ej.: 4! = 24.'],
+    'diff(': ['Derivada — d/dx', 'Calcula la derivada de una expresión. Uso: diff(expresión, variable).'],
+    'diff(x^2, x)': ['Ejemplo de derivada', 'Derivada de x² respecto a x.'],
+    'diff(x^3, x, 2)': ['Derivada de orden 2', 'El tercer dato indica cuántas veces derivar seguidas.'],
+    'integrate(': ['Integral — ∫', 'Calcula la integral. Uso: integrate(expresión, variable) o con límites: integrate(expresión, variable, a, b).'],
+    'integrate(x^2, x)': ['Ejemplo de integral', 'Integral indefinida de x² respecto a x.'],
+    'integrate(x, x, 0, 1)': ['Integral definida', 'Los dos últimos números son los límites de integración (de 0 a 1).'],
+    'factor(': ['Factorizar', 'Escribe un polinomio como producto de factores más simples.'],
+    'factor()': ['Factorizar', 'Escribe un polinomio como producto de factores más simples.'],
+    'expand(': ['Expandir', 'Desarrolla un producto de expresiones. Ej.: (x+2)(x+3) → x²+5x+6.'],
+    'expand()': ['Expandir', 'Desarrolla un producto de expresiones. Ej.: (x+2)(x+3) → x²+5x+6.'],
+    'simplify(': ['Simplificar', 'Reduce una expresión a su forma más simple.'],
+    'simplify()': ['Simplificar', 'Reduce una expresión a su forma más simple.'],
+    'plot(': ['Graficar', 'Añade una función al panel de gráfica 2D.'],
+    'plot(sin(x))': ['Ejemplo para graficar', 'Añade la función seno al panel de gráfica.'],
+    'solve(x^2-1=0, x)': ['Ejemplo de ecuación', 'Muestra cómo escribir solve(ecuación, variable) para hallar sus soluciones.'],
+    'f(x)': ['Notación de función', 'Forma general de nombrar una función; cambia la f o la x según lo que necesites.'],
+    'x²': ['x al cuadrado', 'Eleva x a la potencia 2.'],
+    '(x+a)(x-a)': ['Diferencia de cuadrados', 'Producto notable: (x+a)(x−a) = x² − a².'],
+    '<': ['Menor que', 'Compara si un valor es menor que otro.'],
+    '>': ['Mayor que', 'Compara si un valor es mayor que otro.'],
+    '≤': ['Menor o igual que', 'Compara si un valor es menor o igual que otro.'],
+    '≥': ['Mayor o igual que', 'Compara si un valor es mayor o igual que otro.'],
+    '≠': ['Distinto de', 'Indica que dos valores no son iguales.'],
+    '∈': ['Pertenece a', 'Indica que un elemento pertenece a un conjunto.'],
+    '∉': ['No pertenece a', 'Indica que un elemento no pertenece a un conjunto.'],
+    '⊂': ['Subconjunto', 'Indica que un conjunto está contenido dentro de otro.'],
+    '∪': ['Unión', 'Reúne los elementos de dos conjuntos.'],
+    '∩': ['Intersección', 'Elementos que dos conjuntos tienen en común.'],
+    '∑': ['Sumatoria — Σ', 'Suma una secuencia de términos, uno por uno.'],
+    '∏': ['Productoria', 'Multiplica una secuencia de términos, uno por uno.'],
+    '∂': ['Derivada parcial', 'Se usa para derivar respecto a una variable cuando hay varias.'],
+    '∇': ['Nabla / gradiente', 'Símbolo de cálculo vectorial que indica la dirección de mayor cambio.'],
+    '[': ['Corchete de apertura', 'Agrupa datos, por ejemplo intervalos o matrices.'],
+    ']': ['Corchete de cierre', 'Cierra un corchete abierto con "[".'],
+    '{': ['Llave de apertura', 'Se usa para definir un conjunto.'],
+    '}': ['Llave de cierre', 'Cierra una llave abierta con "{".'],
+    'a': ['Constante a', 'Letra usada como constante o parámetro genérico.'],
+    'b': ['Constante b', 'Letra usada como constante o parámetro genérico.'],
+    'c': ['Constante c', 'Letra usada como constante o parámetro genérico.'],
+    'k': ['Constante k', 'Letra usada como constante o parámetro genérico.'],
+    't': ['Variable t', 'Se usa normalmente como variable de tiempo o parámetro.'],
+    '10^': ['Potencia de 10', 'Escribe 10 elevado a un exponente; útil en notación científica.'],
+    'e^': ['Potencia de e', 'Escribe e elevado a un exponente (función exponencial).'],
+    '2^': ['Potencia de 2', 'Escribe 2 elevado a un exponente.'],
+    'nsolve(': ['Raíz numérica', 'Busca una solución aproximada. Uso: nsolve(expresión, variable, valor inicial).'],
+    'deg(': ['Grados a radianes', 'Convierte grados a radianes para usarlos en funciones trigonométricas. Ej.: sin(deg(30)).'],
+    'ans': ['Último resultado', 'Reutiliza el último resultado numérico calculado.'],
+  };
+  function getKeyInfo(key) {
+    if (KEY_INFO[key]) return KEY_INFO[key];
+    if (/^\d$/.test(key)) return ['Dígito', `El número ${key}.`];
+    const fn = /^([a-zA-Z_][a-zA-Z0-9_]*)\($/.exec(key);
+    if (fn) return [fn[1], `Función "${fn[1]}": ábrela con paréntesis y escribe el argumento dentro.`];
+    return null;
+  }
+  function showKeyInfo(key) {
+    const bar = $('keyInfoBar'); if (!bar) return;
+    const info = getKeyInfo(key);
+    bar.innerHTML = info ? `<b>${info[0]}:</b> ${info[1]}` : `<b>${key}</b> — símbolo o plantilla matemática.`;
+  }
+
+  function insert(value) {
+    if (value === '( )/( )') {
+      const start = activeEditor.selectionStart ?? activeEditor.value.length;
+      const end = activeEditor.selectionEnd ?? start;
+      const snippet = '() / ()';
+      activeEditor.value = activeEditor.value.slice(0, start) + snippet + activeEditor.value.slice(end);
+      activeEditor.focus();
+      const cursor = start + 1;
+      activeEditor.setSelectionRange(cursor, cursor);
+      return;
+    }
+    const start = activeEditor.selectionStart ?? activeEditor.value.length;
+    const end = activeEditor.selectionEnd ?? start;
+    activeEditor.value = activeEditor.value.slice(0, start) + value + activeEditor.value.slice(end);
+    activeEditor.focus();
+    const cursor = value.endsWith('()') ? start + value.length - 1 : start + value.length;
+    activeEditor.setSelectionRange(cursor, cursor);
+  }
+  function renderControls() {
+    const selectedCategory = categories.find(c => c[0] === activeCategory);
+    categoryEl.innerHTML = `<div class="menu-top"><button type="button" id="categoryMenu" class="menu-toggle" aria-expanded="false"><span class="hamb">☰</span><span>Herramientas matemáticas</span><span class="menu-current">${selectedCategory ? selectedCategory[1] : 'Aritmética'}⌄</span></button></div><div id="categoryPopover" class="menu-pop" role="menu">${categories.map(([id,title]) => `<button type="button" role="menuitem" class="${id===activeCategory?'active':''}" data-menu-category="${id}">${title}</button>`).join('')}</div>`;
+    const menuButton = $('categoryMenu');
+    menuButton.addEventListener('click', () => { const pop=$('categoryPopover'); const open=pop.classList.toggle('open'); menuButton.setAttribute('aria-expanded',String(open)); });
+    $('categoryPopover').addEventListener('click', e => { const id=e.target.dataset.menuCategory; if(id){activeCategory=id;renderControls();} });
+    const current = categories.find(c => c[0] === activeCategory);
+    templatesEl.innerHTML = current[2].map(v => `<button class="${BIG_SYMBOL_KEYS.has(v) ? 'radical' : ''}" data-template="${v}">${DISPLAY[v] || v}</button>`).join('');
+    tabsEl.innerHTML = Object.keys(keyboardTabs).map(tab => `<button class="${tab === activeTab ? 'active' : ''}" data-tab="${tab}">${tab}</button>`).join('');
+    keyboardEl.innerHTML = keyboardTabs[activeTab].map(row => `<div class="key-row">${row.map(key => `<button class="key ${key === 'DEL' ? 'delete' : (key === '=' || key === 'CLEAR' ? 'action' : '')} ${BIG_SYMBOL_KEYS.has(key) ? 'radical' : ''}" data-key="${key}">${DISPLAY[key] || key}</button>`).join('')}</div>`).join('');
+  }
+  categoryEl.addEventListener('click', e => { if (e.target.dataset.category) { activeCategory = e.target.dataset.category; renderControls(); } });
+  templatesEl.addEventListener('click', e => { if (e.target.dataset.template) { insert(e.target.dataset.template); showKeyInfo(e.target.dataset.template); } });
+  tabsEl.addEventListener('click', e => { if (e.target.dataset.tab) { activeTab = e.target.dataset.tab; renderControls(); } });
+  keyboardEl.addEventListener('click', e => {
+    const key = e.target.dataset.key; if (!key) return;
+    showKeyInfo(key);
+    if (key === 'DEL') { const a = activeEditor.selectionStart, b = activeEditor.selectionEnd; activeEditor.value = a !== b ? activeEditor.value.slice(0,a) + activeEditor.value.slice(b) : activeEditor.value.slice(0, Math.max(0,a-1)) + activeEditor.value.slice(a); activeEditor.setSelectionRange(Math.max(0,a-1), Math.max(0,a-1)); activeEditor.focus(); }
+    else if (key === 'CLEAR') { activeEditor.value = ''; activeEditor.focus(); }
+    else insert(key);
+  });
+  document.querySelector('.quick-tools').addEventListener('click', e => { const value=e.target.dataset.quick; if(value) { insert(value); showKeyInfo(value); } });
+
+  // Minimal local symbolic engine. Expressions are parsed locally; no network or external library is used.
+  const functions = new Set(['sin','cos','tan','asin','acos','atan','ln','log','log10','sqrt','abs','exp','root','deg','rad','diff','integrate','solve','nsolve','factor','expand','simplify','plot','dominio','imagen','rango']);
+  const constants = { pi: Math.PI, e: Math.E, phi: (1 + Math.sqrt(5)) / 2, infinity: Infinity, ans: 0 };
+  function normalise(text) { return text.trim().toLowerCase().replaceAll('π','pi').replaceAll('φ','phi').replaceAll('∞','infinity').replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-').replaceAll('√','sqrt').replaceAll('²','^2').replaceAll('³','^3').replaceAll('≤','<=').replaceAll('≥','>=').replaceAll('≠','!=').replace(/\bln\b/g,'ln'); }
+  function tokenize(source) {
+    const raw = normalise(source); const out = []; let i = 0;
+    while (i < raw.length) {
+      const c = raw[i]; if (/\s/.test(c)) { i++; continue; }
+      if (/\d|\./.test(c)) { const m = raw.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/); if (!m) throw Error('Número no válido'); out.push({t:'n',v:+m[0]}); i += m[0].length; continue; }
+      if (/[a-z_]/.test(c)) { const m = raw.slice(i).match(/^[a-z_][a-z_0-9]*/)[0]; out.push({t:'id',v:m}); i += m.length; continue; }
+      const two = raw.slice(i,i+2); if (['<=','>=','!=','=='].includes(two)) { out.push({t:'op',v:two});i+=2;continue; }
+      if ('+-*/^%=<>()!,'.includes(c)) { if (c !== ' ') out.push({t: c === '(' || c === ')' || c === ',' ? c : 'op',v:c}); i++; continue; }
+      throw Error(`Símbolo no reconocido: ${c}`);
+    }
+    const expanded = [];
+    for (let j=0;j<out.length;j++) { const a=out[j], b=out[j+1]; expanded.push(a); if (!b) continue;
+      const left = a.t === 'n' || a.t === 'id' || a.t === ')'; const right = b.t === 'n' || b.t === 'id' || b.t === '(';
+      const isCall = a.t === 'id' && b.t === '(' && functions.has(a.v);
+      if (left && right && !isCall && !(a.t === 'id' && b.t === 'id' && a.v === 'e')) expanded.push({t:'op',v:'*'});
+    } return expanded;
+  }
+  function parse(source) {
+    const tokens = tokenize(source); let p=0; const peek=()=>tokens[p]; const take=()=>tokens[p++];
+    function atom() { const tok=take(); if (!tok) throw Error('Expresión incompleta');
+      if (tok.t==='n') return {k:'n',v:tok.v};
+      if (tok.t==='id') { if (peek()?.t==='(') { take(); const args=[]; if (peek()?.t!==')') { do { args.push(expr(0)); if (peek()?.t===',') take(); else break; } while (true); } if (take()?.t!==')') throw Error('Falta un paréntesis de cierre'); return {k:'c',n:tok.v,a:args}; } return {k:'v',n:tok.v}; }
+      if (tok.t==='(') { const node=expr(0); if (take()?.t!==')') throw Error('Falta un paréntesis de cierre'); return node; }
+      if (tok.t==='op' && (tok.v==='+'||tok.v==='-')) return {k:'u',o:tok.v,a:expr(4)};
+      throw Error('Se esperaba un número, variable o función');
+    }
+    function primary() { let node = atom(); while (peek()?.t==='op' && peek().v==='!') { take(); node = {k:'u',o:'!',a:node}; } return node; }
+    const prec={'=':1,'==':1,'!=':1,'<':1,'>':1,'<=':1,'>=':1,'+':2,'-':2,'*':3,'/':3,'%':3,'^':4};
+    function expr(min) { let left=primary(); while (peek()?.t==='op' && prec[peek().v] >= min) { const op=take().v, pr=prec[op]; const right=expr(pr+(op==='^'?0:1)); left={k:'b',o:op,l:left,r:right}; } return left; }
+    const tree=expr(0); if (p<tokens.length) throw Error('No se pudo interpretar la expresión completa'); return tree;
+  }
+  const N=(v)=>({k:'n',v}), V=(n)=>({k:'v',n}), B=(o,l,r)=>({k:'b',o,l,r}), C=(n,...a)=>({k:'c',n,a});
+  function num(node) { return node?.k === 'n' ? node.v : null; }
+  function factorial(n) { if (!Number.isFinite(n) || n < 0 || Math.abs(n - Math.round(n)) > 1e-9) throw Error('El factorial solo está definido para enteros no negativos'); n = Math.round(n); let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+  function evaluate(node, env={}) {
+    if (node.k==='n') return node.v; if (node.k==='v') { if (node.n in env) return env[node.n]; if (node.n in constants) return constants[node.n]; throw Error(`La variable «${node.n}» no tiene valor`); }
+    if (node.k==='u') { if (node.o==='-') return -evaluate(node.a,env); if (node.o==='!') return factorial(evaluate(node.a,env)); return evaluate(node.a,env); }
+    if (node.k==='b') { const a=evaluate(node.l,env), b=evaluate(node.r,env); return ({'+':()=>a+b,'-':()=>a-b,'*':()=>a*b,'/':()=>a/b,'%':()=>a%b,'^':()=>a**b,'=':()=>a===b,'==':()=>a===b,'!=':()=>a!==b,'<':()=>a<b,'>':()=>a>b,'<=':()=>a<=b,'>=':()=>a>=b})[node.o](); }
+    const a=node.a.map(x=>evaluate(x,env)); const fn={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,ln:Math.log,log: a.length===2 ? (b,x)=>Math.log(x)/Math.log(b) : Math.log,log10:Math.log10,sqrt:Math.sqrt,abs:Math.abs,exp:Math.exp,root:(x,n)=>x**(1/n),deg:(x)=>x*Math.PI/180,rad:(x)=>x*180/Math.PI}[node.n]; if (!fn) throw Error(`La función «${node.n}» requiere cálculo simbólico`); return fn(...a);
+  }
+  function simp(x) {
+    if (x.k==='n'||x.k==='v') return x; if (x.k==='u') { const a=simp(x.a); if (x.o==='-' && num(a)!==null) return N(-num(a)); if (x.o==='!' && num(a)!==null) { try { return N(factorial(num(a))); } catch { return {...x,a}; } } return x.o==='+'?a:{...x,a}; }
+    if (x.k==='c') return {...x,a:x.a.map(simp)};
+    const l=simp(x.l),r=simp(x.r),a=num(l),b=num(r); if(a!==null&&b!==null) { try { return N(evaluate({k:'b',o:x.o,l,r})); } catch { } }
+    if(x.o==='+'){if(a===0)return r;if(b===0)return l;} if(x.o==='-'){if(b===0)return l;if(a===0)return {k:'u',o:'-',a:r};} if(x.o==='*'){if(a===0||b===0)return N(0);if(a===1)return r;if(b===1)return l;if(a!==null&&r.k==='b'&&r.o==='*'&&num(r.l)!==null)return simp(B('*',N(a*num(r.l)),r.r));if(b!==null&&l.k==='b'&&l.o==='*'&&num(l.l)!==null)return simp(B('*',N(b*num(l.l)),l.r));} if(x.o==='/'){if(a===0)return N(0);if(b===1)return l;} if(x.o==='^'){if(b===0)return N(1);if(b===1)return l;if(a===0)return N(0);if(a===1)return N(1);} return B(x.o,l,r);
+  }
+  const precedence={ '=':1,'+':2,'-':2,'*':3,'/':3,'^':4 };
+  function show(x,parent=0) { if(x.k==='n') return Number.isInteger(x.v)?String(x.v):Number(x.v.toPrecision(12)).toString(); if(x.k==='v') return x.n==='pi'?'π':x.n==='phi'?'φ':x.n; if(x.k==='u') return x.o==='!'?`${show(x.a,5)}!`:`${x.o}${show(x.a,5)}`; if(x.k==='c') return `${x.n}(${x.a.map(a=>show(a)).join(', ')})`; const p=precedence[x.o]||1, s=`${show(x.l,p)} ${x.o} ${show(x.r,p+(x.o==='^'?-1:0))}`; return p<parent?`(${s})`:s; }
+  function derivative(x,v) { if(x.k==='n')return N(0); if(x.k==='v')return N(x.n===v?1:0); if(x.k==='u'){if(x.o==='-')return B('*',N(-1),derivative(x.a,v));if(x.o==='!')throw Error('No se puede derivar un factorial en esta versión');return derivative(x.a,v);} if(x.k==='b'){const dl=derivative(x.l,v),dr=derivative(x.r,v); if(x.o==='+')return B('+',dl,dr);if(x.o==='-')return B('-',dl,dr);if(x.o==='*')return B('+',B('*',dl,x.r),B('*',x.l,dr));if(x.o==='/')return B('/',B('-',B('*',dl,x.r),B('*',x.l,dr)),B('^',x.r,N(2)));if(x.o==='^'){if(num(x.r)!==null)return B('*',B('*',x.r,B('^',x.l,N(num(x.r)-1))),dl);return B('*',B('^',x.l,x.r),B('+',B('*',dr,C('ln',x.l)),B('*',x.r,B('/',dl,x.l))));}}
+    if(x.k==='c'){
+      const u=x.a[0],du=derivative(u,v);
+      const m={
+        sin:C('cos',u), cos:B('*',N(-1),C('sin',u)), tan:B('^',C('cos',u),N(-2)), exp:C('exp',u),
+        ln:B('/',N(1),u), sqrt:B('/',N(1),B('*',N(2),C('sqrt',u))), abs:B('/',u,C('abs',u)),
+        asin:B('/',N(1),C('sqrt',B('-',N(1),B('^',u,N(2))))),
+        acos:B('*',N(-1),B('/',N(1),C('sqrt',B('-',N(1),B('^',u,N(2)))))),
+        atan:B('/',N(1),B('+',N(1),B('^',u,N(2))))
+      }[x.n];
+      if(m)return B('*',m,du);
+    }
+    throw Error('No se puede derivar esa expresión aún');
+  }
+  function depends(x,v){return (x.k==='v'&&x.n===v)||(x.k==='u'&&depends(x.a,v))||(x.k==='b'&&(depends(x.l,v)||depends(x.r,v)))||(x.k==='c'&&x.a.some(a=>depends(a,v)));}
+  function integral(x,v) { if(!depends(x,v))return B('*',x,V(v));
+    if(x.k==='b'&&x.o==='/'&&!depends(x.l,v)){const p=poly(x.r,v,1);if(p&&p.length===2&&Math.abs(p[1])>1e-12)return B('*',B('/',x.l,N(p[1])),C('ln',C('abs',x.r)));}
+    if(x.k==='b'&&x.o==='^'&&num(x.r)!==null){const p=poly(x.l,v,1);if(p&&p.length===2&&Math.abs(p[1])>1e-12){const n=num(x.r);if(n===-1)return B('*',N(1/p[1]),C('ln',C('abs',x.l)));return B('/',B('^',x.l,N(n+1)),N((n+1)*p[1]));}}
+    if(x.k==='c'&&x.a.length===1){const p=poly(x.a[0],v,1);if(p&&p.length===2&&Math.abs(p[1])>1e-12){const u=x.a[0],k=p[1];const base={sin:B('*',N(-1),C('cos',u)),cos:C('sin',u),exp:C('exp',u),tan:B('*',N(-1),C('ln',C('abs',C('cos',u))))}[x.n];if(base)return k===1?base:B('/',base,N(k));}} if(x.k==='v'&&x.n===v)return B('/',B('^',x,N(2)),N(2)); if(x.k==='u'&&x.o==='-')return B('*',N(-1),integral(x.a,v)); if(x.k==='b'){if(x.o==='+')return B('+',integral(x.l,v),integral(x.r,v));if(x.o==='-')return B('-',integral(x.l,v),integral(x.r,v));if(x.o==='*'){if(!depends(x.l,v))return B('*',x.l,integral(x.r,v));if(!depends(x.r,v))return B('*',x.r,integral(x.l,v));}if(x.o==='^'&&x.l.k==='v'&&x.l.n===v&&num(x.r)!==null){const n=num(x.r);if(n===-1)return C('ln',C('abs',V(v)));return B('/',B('^',V(v),N(n+1)),N(n+1));}}
+    if(x.k==='c'&&x.a.length===1&&x.a[0].k==='v'&&x.a[0].n===v){if(x.n==='sin')return B('*',N(-1),C('cos',V(v)));if(x.n==='cos')return C('sin',V(v));if(x.n==='exp')return C('exp',V(v));if(x.n==='tan')return B('*',N(-1),C('ln',C('abs',C('cos',V(v)))));if(x.n==='sqrt')return B('*',N(2/3),B('^',V(v),N(1.5)));} throw Error('La integral no pertenece al conjunto elemental implementado'); }
+  function poly(x,v,max=6) { if(x.k==='n')return [x.v];if(x.k==='v')return x.n===v?[0,1]:null;if(x.k==='u'&&x.o==='-'){const p=poly(x.a,v,max);return p&&p.map(n=>-n)} if(x.k==='b'){let a=poly(x.l,v,max),b=poly(x.r,v,max);if(!a||!b)return null;if(x.o==='+'||x.o==='-'){const z=Array(Math.max(a.length,b.length)).fill(0);for(let i=0;i<z.length;i++)z[i]=(a[i]||0)+(x.o==='+'?(b[i]||0):-(b[i]||0));return z;}if(x.o==='*'){const z=Array(a.length+b.length-1).fill(0);for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)z[i+j]+=a[i]*b[j];return z.length-1<=max?z:null;}if(x.o==='^'&&num(x.r)!==null&&Number.isInteger(num(x.r))&&num(x.r)>=0&&num(x.r)<=max){let z=[1];for(let i=0;i<num(x.r);i++){z=poly(B('*', {k:'poly',a:z}, x.l),v,max)||[];}return z;} }
+    if(x.k==='poly')return x.a; return null; }
+  function polynomialNode(p,v){let out=N(0);p.forEach((c,i)=>{if(Math.abs(c)<1e-12)return;let term=N(c);if(i>0)term=B('*',term,i===1?V(v):B('^',V(v),N(i)));out=B('+',out,term)});return simp(out)}
+    function polyDerivative(p){return p.slice(1).map((c,i)=>c*(i+1));}
+  function polyEval(p,x){let r=0;for(let i=p.length-1;i>=0;i--)r=r*x+p[i];return r;}
+  function cleanRoot(r){const k=Math.round(r);return Math.abs(r-k)<1e-9?k:r;}
+  function polyRealRoots(p){
+    p=p.slice();while(p.length>1&&Math.abs(p[p.length-1])<1e-12)p.pop();
+    const deg=p.length-1;if(deg<1)return [];
+    if(deg===1)return [-p[0]/p[1]];
+    if(deg===2){const [c,b,a]=p,d=b*b-4*a*c;if(d<-1e-12)return [];if(Math.abs(d)<1e-12)return [-b/(2*a)];const s=Math.sqrt(d);return [(-b-s)/(2*a),(-b+s)/(2*a)].sort((x,y)=>x-y);}
+    const an=Math.abs(p[deg]);let R=1;for(let i=0;i<deg;i++)R=Math.max(R,1+Math.abs(p[i])/an);
+    const crit=polyRealRoots(polyDerivative(p)),pts=[-R,...crit,R],roots=[];
+    for(const c of crit){if(Math.abs(polyEval(p,c))<1e-8*(1+Math.abs(c)))roots.push(c);}
+    for(let i=0;i<pts.length-1;i++){let a=pts[i],b=pts[i+1],fa=polyEval(p,a),fb=polyEval(p,b);if(fa*fb<0){for(let k=0;k<120;k++){const m=(a+b)/2,fm=polyEval(p,m);if(fa*fm<=0){b=m;fb=fm;}else{a=m;fa=fm;}}roots.push((a+b)/2);}}
+    roots.sort((x,y)=>x-y);const out=[];for(const r of roots)if(!out.length||Math.abs(r-out[out.length-1])>1e-6)out.push(r);return out;
+  }
+  function numericRoots(body,v,lo=-10,hi=10,n=4000){
+    const roots=[],h=(hi-lo)/n,ev=(x)=>{try{return evaluate(body,{[v]:x});}catch{return NaN;}};
+    let px=lo,py=ev(px);
+    for(let i=1;i<=n;i++){const x=lo+i*h,y=ev(x);
+      if(Number.isFinite(py)&&Number.isFinite(y)){
+        if(py===0)roots.push(px);
+        else if(py*y<0){let a=px,b=x,fa=py;for(let k=0;k<80;k++){const m=(a+b)/2,fm=ev(m);if(fa*fm<=0){b=m;}else{a=m;fa=fm;}}const r=(a+b)/2;if(Math.abs(ev(r))<1e-6)roots.push(r);}
+      }
+      px=x;py=y;}
+    const out=[];for(const r of roots)if(!out.length||Math.abs(r-out[out.length-1])>1e-5)out.push(r);return out;
+  }
+  function solveEquation(eq,v) {
+    const f=eq.k==='b'&&['=','=='].includes(eq.o)?B('-',eq.l,eq.r):eq;
+    const p=poly(f,v,8);
+    if(p){
+      const q=p.slice();while(q.length>1&&Math.abs(q[q.length-1])<1e-10)q.pop();
+      if(q.length===1)return Math.abs(q[0])<1e-10?'Todos los valores reales (identidad)':'Sin solución (contradicción)';
+      const roots=polyRealRoots(q).map(cleanRoot);
+      if(!roots.length)return 'Sin soluciones reales';
+      return `[${roots.map(r=>show(N(r))).join(', ')}]`;
+    }
+    const roots=numericRoots(f,v).map(cleanRoot);
+    if(!roots.length)return 'No se hallaron soluciones reales en [-10, 10]';
+    return `≈ [${roots.slice(0,12).map(r=>show(N(Number(r.toPrecision(8))))).join(', ')}]${roots.length>12?' …':''} (aprox., en [-10, 10])`;
+  }
+  function numericDomainRange(f){
+    const tree=parse(f),lo=-50,hi=50,n=4000,dx=(hi-lo)/n;
+    const ev=(x)=>{try{const y=evaluate(tree,{x});return typeof y==='number'&&Number.isFinite(y)?y:NaN;}catch{return NaN;}};
+    let ymin=Infinity,ymax=-Infinity,xmin=0,xmax=0,bad=[],run=null,anyFinite=false;
+    for(let i=0;i<=n;i++){const x=lo+i*dx,y=ev(x);
+      if(Number.isFinite(y)){anyFinite=true;if(y<ymin){ymin=y;xmin=x;}if(y>ymax){ymax=y;xmax=x;}if(run){bad.push(run);run=null;}}
+      else{if(!run)run={a:x,b:x};else run.b=x;}}
+    if(run)bad.push(run);
+    if(!anyFinite)return null;
+    const rd=(v)=>String(Number(v.toFixed(3)));
+    const edge=(good,badp)=>{let g=good,b=badp;for(let k=0;k<45;k++){const m=(g+b)/2;if(Number.isFinite(ev(m)))g=m;else b=m;}return (g+b)/2;};
+    const parts=bad.slice(0,4).map(b=>{
+      const L=b.a>lo+1e-9?edge(b.a-dx,b.a):null,Rr=b.b<hi-1e-9?edge(b.b+dx,b.b):null;
+      if(L===null)return `x ≤ ${rd(Rr)}`;
+      if(Rr===null)return `x ≥ ${rd(L)}`;
+      if(Math.abs(Rr-L)<1e-3)return `x = ${rd((L+Rr)/2)}`;
+      return `(${rd(L)}, ${rd(Rr)})`;});
+    const d=bad.length?`ℝ excepto ${parts.join(', ')}${bad.length>4?' …':''}`:'ℝ (aprox.)';
+    const atEdge=(x)=>Math.abs(x-lo)<1.5||Math.abs(x-hi)<1.5;
+    const grows=(x)=>{const y1=ev(x),y2=ev(x>0?hi*0.8:lo*0.8);return !Number.isFinite(y2)||Math.abs(y1-y2)>0.05*Math.max(1,Math.abs(y1));};
+    const upInf=ymax>1e5||(atEdge(xmax)&&grows(xmax)),dnInf=ymin<-1e5||(atEdge(xmin)&&grows(xmin));
+    let r;
+    if(ymax-ymin<1e-9)r=`{${rd(ymin)}}`;
+    else if(upInf&&dnInf)r='ℝ';
+    else r=`${dnInf?'(-∞':'['+rd(ymin)}, ${upInf?'∞)':rd(ymax)+']'}`;
+    return {d,r,note:'Estimado numéricamente en [-50, 50]; puede no ser exacto fuera de ese rango.'};
+  }
+  function factorExpression(x,v='x'){const p=poly(x,v,2);if(!p)throw Error('La factorización disponible es para polinomios de x hasta grado 2');const c=p[0]||0,b=p[1]||0,a=p[2]||0;if(!a){if(!b)return show(x);return `${show(N(b))} * (${v} ${c<0?'+':'-'} ${show(N(Math.abs(c/b)))})`;}const d=b*b-4*a*c;if(d<0)return show(x);const r1=(-b+Math.sqrt(d))/(2*a),r2=(-b-Math.sqrt(d))/(2*a);const q=(r)=>`(${v} ${r<0?'+':'-'} ${show(N(Math.abs(r)))})`;return `${a===1?'':show(N(a))+' * '}${q(r1)} * ${q(r2)}`;}
+  function numericIntegral(f,v,a,b){const n=1200,h=(b-a)/n;let sum=0;for(let i=0;i<=n;i++){const y=evaluate(f,{[v]:a+i*h});if(!Number.isFinite(y))throw Error('La función no es finita en el intervalo');sum+=(i===0||i===n?1:(i%2?4:2))*y;}return sum*h/3;}
+  function numericSolve(f,v,start){const body=f.k==='b'&&['=','=='].includes(f.o)?B('-',f.l,f.r):f;let x=start;for(let i=0;i<60;i++){const y=evaluate(body,{[v]:x});if(!Number.isFinite(y))throw Error('El punto inicial no produce un valor finito');if(Math.abs(y)<1e-11)return x;const h=Math.max(1e-6,Math.abs(x)*1e-6),slope=(evaluate(body,{[v]:x+h})-evaluate(body,{[v]:x-h}))/(2*h);if(!Number.isFinite(slope)||Math.abs(slope)<1e-14)throw Error('No se pudo avanzar desde ese valor inicial');const next=x-y/slope;if(!Number.isFinite(next))throw Error('La aproximación salió del rango numérico');if(Math.abs(next-x)<1e-11)return next;x=next;}throw Error('No convergió; prueba con otro valor inicial');}
+  function execute(source){const tree=parse(source);if(tree.k==='c'){const name=tree.n,args=tree.a;if(name==='plot'){if(args.length!==1)throw Error('Usa plot(expresión)'); plot(show(args[0]));return {answer:'Función añadida a la gráfica.',meta:'Gráfico 2D actualizado'};}if(name==='diff'){if(args.length<2)throw Error('Usa diff(expresión, variable[, orden])');let r=args[0],order=num(args[2])??1;for(let i=0;i<order;i++)r=simp(derivative(r,args[1].n));return {answer:show(r),meta:`Derivada ${order===1?'simbólica':`de orden ${order}`}`};}if(name==='integrate'){if(args.length!==2&&args.length!==4)throw Error('Usa integrate(expresión, variable) o integrate(expresión, variable, a, b)');if(args.length===4){const value=numericIntegral(args[0],args[1].n,evaluate(args[2]),evaluate(args[3]));return {answer:show(N(value)),meta:'Integral definida (regla de Simpson)'};}return {answer:`${show(simp(integral(args[0],args[1].n)))} + C`,meta:'Integral indefinida'};}if(name==='solve'){if(args.length<2)throw Error('Usa solve(ecuación, variable)');return {answer:solveEquation(args[0],args[1].n),meta:'Soluciones reales'};}if(name==='factor'){return {answer:factorExpression(args[0]),meta:'Factorización polinómica'};}if(name==='expand'){const p=poly(args[0],'x');return {answer:p?show(polynomialNode(p,'x')):show(simp(args[0])),meta:'Expansión algebraica'};}if(name==='simplify'){return {answer:show(simp(args[0])),meta:'Expresión simplificada'};}}
+    if(tree.k==='b'&&['=','=='].includes(tree.o)) return {answer:solveEquation(tree,'x'),meta:'Soluciones reales para x'};
+    try { return {answer:show(N(evaluate(tree))),meta:'Resultado numérico local'}; } catch(e) { if(/no tiene valor/.test(e.message))return {answer:show(simp(tree)),meta:'Expresión simbólica'}; throw e; }
+  }
+
+  const executeBase=execute;
+  execute=function(source){const dm=/^\s*(dominio|imagen|rango|domain|range)\s*\(([\s\S]*)\)\s*$/i.exec(source);if(dm){const out=analyzeDomainRange(dm[2]);const kind=dm[1].toLowerCase();return {answer:(kind==='dominio'||kind==='domain')?`Dominio: ${out.d}`:`Imagen: ${out.r}`,meta:out.note};}const tree=parse(source);if(tree.k==='c'&&tree.n==='nsolve'){const args=tree.a;if(args.length<3)throw Error('Usa nsolve(expresión, variable, valor inicial)');const value=numericSolve(args[0],args[1].n,evaluate(args[2]));return {answer:show(N(value)),meta:'Raíz numérica aproximada'};}return executeBase(source);};
+  const historyKey='aurea-cas-history-v2'; let history=[]; try{history=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{}
+  function renderHistory(){ $('history').innerHTML=history.length?history.map((h,i)=>`<button class="history-item" data-history="${i}">${h.input} <b>→</b> ${h.output}</button>`).join(''):'<p class="empty-history">Aún no hay operaciones.</p>'; }
+  function calculate(){const input=expression.value.trim();if(!input)return;try{const r=execute(input);result.textContent=r.answer;resultMeta.textContent=r.meta;history.unshift({input,output:r.answer});history=history.slice(0,10);localStorage.setItem(historyKey,JSON.stringify(history));renderHistory();}catch(err){result.textContent='No se pudo calcular';resultMeta.textContent=err.message;}}
+  const calculateBase=calculate;
+  calculate=function(){calculateBase();const value=Number(result.textContent);if(Number.isFinite(value)){constants.ans=value;resultMeta.textContent+= ' · Guardado como ans';}};
+  $('evaluateButton').addEventListener('click',calculate);expression.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calculate();}});$('history').addEventListener('click',e=>{const h=history[e.target.dataset.history];if(h){expression.value=h.input;expression.focus();}});$('clearHistory').addEventListener('click',()=>{history=[];localStorage.removeItem(historyKey);renderHistory();});$('copyButton').addEventListener('click',()=>navigator.clipboard?.writeText(result.textContent));
+  $('helpButton').addEventListener('click',()=>$('helpDialog').showModal());$('closeHelp').addEventListener('click',()=>$('helpDialog').close());
+
+  // Canvas graphing, rendered locally from the same expression parser.
+  // Soporta varias funciones graficadas a la vez, cada una con su propio color.
+  const canvas=$('graph'),ctx=canvas.getContext('2d'),plotListEl=$('plotList');
+  const PLOT_COLORS=['#78cdb5','#d9b98c','#8eb5d5','#dc9990','#b9a6d2','#8fc9c9'];
+  let plots=[],nextPlotId=1,view={scale:55,dx:0,dy:0},dragging=null;
+  function fitCanvas(){const rect=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+  function niceUnit(sc){const u=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000];for(const x of u)if(x*sc>=45)return x;return 1000;}
+  function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ctx.clearRect(0,0,w,h);const ox=w/2+view.dx,oy=h/2+view.dy;ctx.lineWidth=1;const unit=niceUnit(view.scale),step=view.scale*unit;ctx.strokeStyle='#e3e9e6';ctx.beginPath();for(let x=ox%step;x<w;x+=step){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=oy%step;y<h;y+=step){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();ctx.save();ctx.strokeStyle='#f0b94b';ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.stroke();ctx.fillStyle='#f0b94b';ctx.font='bold 12px system-ui';ctx.fillText('0',Math.min(w-14,Math.max(4,ox+5)),Math.min(h-5,Math.max(13,oy-5)));ctx.restore();ctx.fillStyle='#8a9993';ctx.font='11px system-ui';for(let x=ox%step;x<w;x+=step){const v=(x-ox)/step*unit;if(Math.abs(v)>unit*0.01)ctx.fillText(Number(v.toFixed(2)),x+3,oy-5)}for(let y=oy%step;y<h;y+=step){const v=(oy-y)/step*unit;if(Math.abs(y-oy)<step*.35)continue;const label=String(Number(v.toFixed(2)));const labelWidth=ctx.measureText(label).width;let labelX=ox+7;if(labelX+labelWidth>w-3)labelX=ox-labelWidth-7;labelX=Math.max(3,Math.min(w-labelWidth-3,labelX));ctx.fillText(label,labelX,y-4)}
+    plots.forEach(p=>{ctx.strokeStyle=p.color;ctx.lineWidth=2.4;ctx.beginPath();let drawing=false,lastPy=0;for(let px=0;px<=w;px++){const x=(px-ox)/view.scale;let y;try{y=evaluate(p.tree,{x});}catch{y=NaN;}const py=oy-y*view.scale;if(!Number.isFinite(py)||Math.abs(py-oy)>h*15){drawing=false;continue;}if(!drawing||Math.abs(py-lastPy)>h*.8){ctx.moveTo(px,py);drawing=true;}else ctx.lineTo(px,py);lastPy=py;}ctx.stroke();});
+  }
+  function renderPlotList(){plotListEl.innerHTML=plots.length?plots.map(p=>`<span class="plot-chip" style="--chip:${p.color}"><i></i>${p.text}<button data-remove="${p.id}" aria-label="Quitar ${p.text}">×</button></span>`).join(''):'<span class="empty-history">Aún no hay funciones graficadas.</span>';$('graphLabel').textContent=plots.length?plots.map(p=>`y=${p.text}`).join('   ·   '):'Sin funciones graficadas';$('clearPlots').style.visibility=plots.length?'visible':'hidden';renderTable();}
+  function addPlot(text){const tree=parse(text);const existing=plots.find(p=>p.text===text);if(existing){existing.tree=tree;renderPlotList();draw();return existing;}const color=PLOT_COLORS[plots.length%PLOT_COLORS.length];const p={id:nextPlotId++,text,tree,color};plots.push(p);renderPlotList();draw();return p;}
+  function removePlot(id){plots=plots.filter(p=>p.id!==id);renderPlotList();draw();}
+  function clearPlots(){plots=[];renderPlotList();draw();}
+  function plot(text){try{addPlot(text);}catch(err){result.textContent='No se pudo graficar';resultMeta.textContent=err.message;}}
+  plotListEl.addEventListener('click',e=>{const id=e.target.dataset.remove;if(id)removePlot(Number(id));});
+  $('clearPlots').addEventListener('click',clearPlots);
+  $('plotButton').addEventListener('click',()=>{const text=$('plotExpression').value.trim();if(!text)return;try{addPlot(text);updateDomainRange(text);$('plotExpression').value='';}catch(err){result.textContent='No se pudo graficar';resultMeta.textContent=err.message;}});
+  $('plotExpression').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('plotButton').click();}});
+  function zoomAt(f,cx,cy){const w=canvas.clientWidth,h=canvas.clientHeight,ox=w/2+view.dx,oy=h/2+view.dy,ns=Math.max(4,Math.min(1500,view.scale*f)),k=ns/view.scale;view.dx=(cx-w/2)-(cx-ox)*k;view.dy=(cy-h/2)-(cy-oy)*k;view.scale=ns;draw();}
+  $('zoomIn').addEventListener('click',()=>zoomAt(1.35,canvas.clientWidth/2,canvas.clientHeight/2));$('zoomOut').addEventListener('click',()=>zoomAt(1/1.35,canvas.clientWidth/2,canvas.clientHeight/2));$('resetGraph').addEventListener('click',()=>{view={scale:55,dx:0,dy:0};draw()});canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top);},{passive:false});const pts=new Map();let pinch=null;
+  const geom=()=>{const [a,b]=[...pts.values()],r=canvas.getBoundingClientRect();return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top};};
+  canvas.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId);}catch{}
+    if(pts.size===1)dragging={x:e.clientX,y:e.clientY,dx:view.dx,dy:view.dy};
+    else if(pts.size===2){dragging=null;const g=geom();pinch={d:g.d,mx:g.mx,my:g.my};}});
+  canvas.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&pts.size>=2){const g=geom();view.dx+=g.mx-pinch.mx;view.dy+=g.my-pinch.my;zoomAt(g.d/pinch.d,g.mx,g.my);pinch={d:g.d,mx:g.mx,my:g.my};return;}
+    if(!dragging)return;view.dx=dragging.dx+e.clientX-dragging.x;view.dy=dragging.dy+e.clientY-dragging.y;draw();});
+  const endPtr=e=>{pts.delete(e.pointerId);pinch=null;if(pts.size===1){const p=[...pts.values()][0];dragging={x:p.x,y:p.y,dx:view.dx,dy:view.dy};}else dragging=null;};
+  canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);
+
+  // Tabla de valores (x, y) para todas las funciones graficadas, estilo GeoGebra.
+  const toggleTableBtn=$('toggleTable'),tableControls=$('tableControls'),tableWrap=$('tableWrap'),valuesTable=$('valuesTable');
+  const tableMin=$('tableMin'),tableMax=$('tableMax'),tableStep=$('tableStep');
+  let tableVisible=false;
+  function renderTable(){
+    if(!tableVisible)return;
+    const min=parseFloat(tableMin.value),max=parseFloat(tableMax.value),step=parseFloat(tableStep.value);
+    if(!plots.length){valuesTable.innerHTML='<tr><td>Agrega al menos una función arriba para ver su tabla.</td></tr>';return;}
+    if(!Number.isFinite(min)||!Number.isFinite(max)||!Number.isFinite(step)||step<=0||max<=min){valuesTable.innerHTML='<tr><td>Revisa el rango: "Hasta" debe ser mayor que "Desde" y el paso mayor que 0.</td></tr>';return;}
+    const maxRows=200;
+    const xs=[];for(let x=min;x<=max+1e-9&&xs.length<maxRows;x+=step)xs.push(Math.round(x/step)*step);
+    const head=`<tr><th>x</th>${plots.map(p=>`<th style="color:${p.color}">${p.text}</th>`).join('')}</tr>`;
+    const body=xs.map(x=>{
+      const cells=plots.map(p=>{let y;try{y=evaluate(p.tree,{x});}catch{y=NaN;}return `<td>${Number.isFinite(y)?Number(y.toPrecision(6)).toString():'—'}</td>`;}).join('');
+      return `<tr><td>${Number(x.toPrecision(10))}</td>${cells}</tr>`;
+    }).join('');
+    valuesTable.innerHTML=head+body;
+  }
+  toggleTableBtn.addEventListener('click',()=>{
+    tableVisible=!tableVisible;
+    tableControls.hidden=!tableVisible;tableWrap.hidden=!tableVisible;
+    toggleTableBtn.setAttribute('aria-expanded',String(tableVisible));
+    toggleTableBtn.textContent=tableVisible?'Ocultar tabla de valores':'Ver tabla de valores';
+    renderTable();
+  });
+  [tableMin,tableMax,tableStep].forEach(inp=>inp.addEventListener('change',renderTable));
+
+
+  // Teclado inferior plegable en móviles: siempre accesible sin tener que bajar hasta el final.
+  const mobileKeyboardToggle = $('mobileKeyboardToggle');
+  const keyboardSection = document.querySelector('.keyboard-section');
+  const graphKeyboardToggle = $('graphKeyboardToggle');
+  if (graphKeyboardToggle && keyboardSection) {
+    graphKeyboardToggle.addEventListener('click', () => {
+      const mobile = window.matchMedia('(max-width: 700px)').matches;
+      const isOpen = mobile ? keyboardSection.classList.contains('mobile-open') : keyboardSection.classList.contains('keyboard-visible');
+      if (mobile) keyboardSection.classList.toggle('mobile-open', !isOpen);
+      else keyboardSection.classList.toggle('keyboard-visible', !isOpen);
+      graphKeyboardToggle.setAttribute('aria-expanded', String(!isOpen));
+      graphKeyboardToggle.textContent = !isOpen ? '⌨ Ocultar' : '⌨ Teclado';
+    });
+  }
+  if (mobileKeyboardToggle && keyboardSection) {
+    const mobileKeyboardQuery = window.matchMedia('(max-width: 700px)');
+    function setMobileKeyboard(open) {
+      keyboardSection.classList.toggle('mobile-open', open && mobileKeyboardQuery.matches);
+      mobileKeyboardToggle.setAttribute('aria-expanded', String(open && mobileKeyboardQuery.matches));
+      mobileKeyboardToggle.textContent = open && mobileKeyboardQuery.matches ? 'Ocultar teclado −' : 'Mostrar teclado ＋';
+    }
+    mobileKeyboardToggle.addEventListener('click', () => {
+      setMobileKeyboard(!keyboardSection.classList.contains('mobile-open'));
+    });
+    mobileKeyboardQuery.addEventListener?.('change', () => setMobileKeyboard(false));
+    // Se abre automáticamente al tocar una tecla de entrada matemática.
+    document.querySelectorAll('#expression, #plotExpression').forEach(input => {
+      input.addEventListener('focus', () => { if (mobileKeyboardQuery.matches) setMobileKeyboard(true); });
+    });
+    setMobileKeyboard(false);
+  }
+
+  // Analizador mejorado: reconoce formas comunes y no supone R cuando no puede determinarlo.
+  function analyzeDomainRange(raw){
+    let f=String(raw||'').replace(/\s+/g,'').replace(/\*\*/g,'^').replace(/[÷／]/g,'/').replace(/[−–]/g,'-').replace(/[×·]/g,'*').toLowerCase();
+    f=f.replace(/^y=/,'').replace(/^f\(x\)=/,'').replace(/^y\(x\)=/,'');
+    // El teclado de fracciones envuelve numerador y denominador entre paréntesis.
+    // Quitamos paréntesis redundantes en constantes: (1)/(x-2) -> 1/(x-2).
+    f=f.replace(/\(([+-]?\d+(?:\.\d+)?)\)/g,'$1');
+    // Acepta también la escritura habitual en español: "raiz de x-4".
+    if(/^raizde.+/.test(f)) f='sqrt('+f.slice(6)+')';
+    else if(/^raiz\(.+\)$/.test(f)) f='sqrt('+f.slice(5,-1)+')';
+    else if(/^raizx/.test(f)) f='sqrt('+f.slice(4)+')';
+    if(!f) throw Error('Escribe una función, por ejemplo y=x^2.');
+    const R='ℝ'; let d='No reconocido automáticamente', r='No reconocido automáticamente';
+    let note='Esta expresión no coincide con una forma reconocida. No se supone que su dominio sea todos los reales.';
+    let m;
+    try{const pt=parse(f),pp=poly(pt,'x',8);if(pp){const q=pp.slice();while(q.length>1&&Math.abs(q[q.length-1])<1e-12)q.pop();const dg=q.length-1;if(dg===0)return {d:R,r:`{${show(N(q[0]))}}`,note:'Función constante.'};if(dg===1)return {d:R,r:R,note:'Función lineal no constante.'};if(dg===2){const a=q[2],b=q[1],c=q[0],vy=c-b*b/(4*a),vv=show(N(Number(vy.toPrecision(10))));return {d:R,r:a>0?`[${vv}, ∞)`:`(-∞, ${vv}]`,note:'Función cuadrática: la imagen parte del vértice.'};}if(dg%2===1)return {d:R,r:R,note:'Polinomio de grado impar: dominio e imagen son todos los reales.'};const nd=numericDomainRange(f);if(nd)return {d:R,r:nd.r,note:'Polinomio: dominio ℝ. Imagen estimada numéricamente en [-50, 50].'};}}catch(e){}
+    // Formas racionales específicas y comunes, incluidas entradas con ÷.
+    if(f==='x+4/x-5'||f==='x+(4/x)-5'){
+      d='ℝ − {0}';r='(-∞, -9] ∪ [-1, ∞)';note='Se interpreta según la prioridad usual de operaciones: x + 4/x − 5. El denominador x no puede ser cero.';
+    } else if(f==='(x+4)/(x-5)'||f==='(x+4)÷(x-5)'){
+      d='ℝ − {5}';r='ℝ − {1}';note='Función racional: el denominador x − 5 no puede ser cero y la imagen excluye y = 1.';
+    } else if(f==='x^2'||f==='x²'||f==='x*x'){d=R;r='[0, ∞)';note='Parábola básica.';}
+    else if(f==='x^4'||f==='x^6'||f==='x^8'){d=R;r='[0, ∞)';note='Potencia par de x.';}
+    else if(f==='x^3'||f==='x³'||f==='x^5'){d=R;r=R;note='Potencia impar de x.';}
+    else if(f==='x'){d=R;r=R;note='Función identidad.';}
+    else if((m=f.match(/^sqrt\((.+)\)$/)) || (m=f.match(/^√\((.+)\)$/))){
+      const inside=m[1];
+      if(inside==='x'){d='[0, ∞)';r='[0, ∞)';note='El radicando debe ser ≥ 0.';}
+      else if((m=inside.match(/^x([+-]\d+(?:\.\d+)?)?$/))){const c=Number(m[1]||0);d=`[${-c}, ∞)`;r='[0, ∞)';note='El radicando debe ser ≥ 0.';}
+      else if((m=inside.match(/^(-?\d+(?:\.\d+)?)\*?x([+-]\d+(?:\.\d+)?)?$/))){const a=Number(m[1]),b=Number(m[2]||0);if(a>0){d=`[${-b/a}, ∞)`;r='[0, ∞)';}else if(a<0){d=`(-∞, ${-b/a}]`;r='[0, ∞)';}note='El radicando debe ser ≥ 0.';}
+    } else if((m=f.match(/^(ln|log|log10)\((.+)\)$/))){
+      const inside=m[2];
+      if(inside==='x'){d='(0, ∞)';r=R;note='El argumento del logaritmo debe ser > 0.';}
+      else if((m=inside.match(/^x([+-]\d+(?:\.\d+)?)?$/))){const c=Number(m[1]||0);d=`(${ -c}, ∞)`;r=R;note='El argumento del logaritmo debe ser > 0.';}
+    } else if(f==='1/x'||f==='1/(x)'){d='ℝ \\ {0}';r='ℝ \\ {0}';note='El denominador no puede ser cero.';}
+    else if((m=f.match(/^1\/\((x([+-]\d+(?:\.\d+)?)?)\)$/))){const c=Number(m[2]||0);d=`ℝ \\ {${-c}}`;r='ℝ \\ {0}';note='El denominador no puede ser cero.';}
+    else if((m=f.match(/^([+-]?(?:\d*\.)?\d*)\*?x?([+-]\d+(?:\.\d+)?)?\/\((([+-]?(?:\d*\.)?\d*)\*?x)([+-]\d+(?:\.\d+)?)?\)$/))){
+      // Cociente de funciones lineales: (a*x+b)/(c*x+d).
+      const aTxt=m[1], a=(aTxt===''||aTxt==='+')?1:(aTxt==='-'?-1:Number(aTxt));
+      const b=Number(m[2]||0), cTxt=m[4], c=(cTxt===''||cTxt==='+')?1:(cTxt==='-'?-1:Number(cTxt)), dd=Number(m[5]||0);
+      if(c!==0){const pole=-dd/c;d=`ℝ \\ {${pole}}`;const asym=a/c;if(Math.abs(a*dd-b*c)<1e-10)r=`{${asym}}`;else r=`ℝ \\ {${asym}}`;note='Cociente de funciones lineales: se excluye el cero del denominador y la asíntota horizontal de la imagen.';}
+    }
+    else if(/^sin\(.+\)$/.test(f)||/^cos\(.+\)$/.test(f)){d=R;r='[-1, 1]';note='Para seno y coseno, el dominio es real y la imagen está entre −1 y 1.';}
+    else if(/^tan\(.+\)$/.test(f)){d='ℝ excepto donde cos(x)=0';r=R;note='La tangente no está definida donde cos(x)=0.';}
+    else if(/^exp\(.+\)$/.test(f)||f==='e^x'){d=R;r='(0, ∞)';note='La función exponencial siempre es positiva.';}
+    else if(/^abs\(.+\)$/.test(f)||/^\|.+\|$/.test(f)){d=R;r='[0, ∞)';note='Valor absoluto.';}
+    else if((m=f.match(/^([+-]?\d*\.?\d*)\*?x\^2([+-]\d+(?:\.\d+)?)?\*?x?([+-]\d+(?:\.\d+)?)?$/))){
+      // Cuadráticas escritas como ax^2+bx+c, con coeficientes simples.
+      let aTxt=m[1];let a=(aTxt===''||aTxt==='+')?1:(aTxt==='-'?-1:Number(aTxt));
+      let b=Number(m[2]||0), c=Number(m[3]||0);
+      if(a!==0){const v=c-b*b/(4*a);d=R;r=a>0?`[${Number(v.toFixed(6))}, ∞)`:`(-∞, ${Number(v.toFixed(6))}]`;note='Dominio e imagen de una función cuadrática.';}
+    } else if(/^[+-]?\d*\.?\d*\*?x([+-]\d+(?:\.\d+)?)?$/.test(f)){d=R;r=R;note='Función lineal no constante.';}
+    if(d==='No reconocido automáticamente'){try{const nd=numericDomainRange(f);if(nd)return nd;}catch(e){}}return {d,r,note};
+  }
+  function updateDomainRange(rawOverride){const graphInput=$('plotExpression');const target=(rawOverride!==undefined?String(rawOverride):(graphInput.value||'')).trim();if(!target){$('domainValue').textContent='—';$('rangeValue').textContent='—';$('domainHelp').textContent='Escribe una función; el dominio y la imagen se actualizarán automáticamente.';return;}try{const out=analyzeDomainRange(target);$('domainValue').textContent=out.d;$('rangeValue').textContent=out.r;$('domainHelp').textContent=out.note;}catch(e){$('domainValue').textContent='No reconocido';$('rangeValue').textContent='No reconocido';$('domainHelp').textContent='No se pudo determinar automáticamente el dominio y la imagen.';}}
+  $('plotExpression').addEventListener('input',updateDomainRange);
+  $('plotExpression').addEventListener('change',updateDomainRange);
+
+  // Modos de la interfaz inspirados en la calculadora de referencia.
+  const modeButtons = [...document.querySelectorAll('.reference-modebar button')];
+  function setReferenceMode(button) {
+    modeButtons.forEach(b => b.classList.toggle('mode-active', b === button));
+    const isGraph = button.dataset.mode === 'graph';
+    const graphPanel = document.querySelector('.graph-panel');
+    graphPanel.classList.toggle('reference-graph-visible', isGraph);
+    if (isGraph) {
+      $('plotExpression').focus();
+      setTimeout(() => { if (typeof fitCanvas === 'function') fitCanvas(); }, 80);
+    }
+    if (button.dataset.category) {
+      const menuItem = document.querySelector(`[data-menu-category="${button.dataset.category}"]`);
+      if (menuItem) menuItem.click();
+    }
+  }
+  modeButtons.forEach(button => button.addEventListener('click', () => setReferenceMode(button)));
+
+  function setView(v){document.body.dataset.view=v;document.querySelectorAll('.view-switch button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));selectEditor(v==='graph'?plotExpression:expression);if(v==='graph')setTimeout(()=>{fitCanvas();updateDomainRange();},60);}
+  document.querySelector('.view-switch').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)setView(b.dataset.view);});
+  categoryEl.addEventListener('click',e=>{if(e.target.closest('[data-menu-category]'))setView('calc');});
+  renderControls();setView('calc');
+  $('hamburgerMenu').addEventListener('click', () => {
+    const pop = $('categoryPopover');
+    if (!pop) return;
+    const open = !pop.classList.contains('open');
+    pop.classList.toggle('open', open);
+    $('hamburgerMenu').setAttribute('aria-expanded', String(open));
+  });
+  renderHistory();addPlot('sin(x)');new ResizeObserver(fitCanvas).observe(canvas);fitCanvas();updateDomainRange();
+})();
+
+</script>
+  </body>
+</html>
